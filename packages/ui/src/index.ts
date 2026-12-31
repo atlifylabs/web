@@ -5,7 +5,7 @@ export { Card, CardHeader, CardTitle, CardDescription, CardContent } from "./car
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
 export { Progress } from "./progress";
 export { LogoMark, type AtlifyMarkKind } from "./LogoMark";
-export { ThemeToggle, type ThemeMode } from "./ThemeToggle";
+export { ThemeToggle, useIsDark, type ThemeMode } from "./ThemeToggle";
 export {
   CodeBlock,
   DeviceFrame,

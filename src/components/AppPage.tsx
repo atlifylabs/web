@@ -3,7 +3,7 @@ import {
   CodeBlock,
   DeviceFrame,
   LogoMark,
-  SegmentedControl,
+  useIsDark,
 } from "@atlify/ui";
 import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 import {
@@ -18,125 +18,61 @@ interface AppPageProps {
   onNavigate: (path: string) => void;
 }
 
-type CompareView = "compare" | "light" | "dark";
-
-function ThemeComparison(props: {
+function ThemedDesktopShowcase(props: {
   pair: PairedThemeScreenshot;
   onZoom: (shot: ScreenshotItem) => void;
 }) {
-  const [view, setView] = createSignal<CompareView>("compare");
-  const [splitPct, setSplitPct] = createSignal(50);
+  const isDark = useIsDark();
+  const activeShot = () => (isDark() ? props.pair.dark : props.pair.light);
 
   return (
     <section class="border-b border-[var(--border-hairline)] py-16 sm:py-20">
-      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-            Appearance
-          </div>
-          <h2 class="mt-1 text-2xl font-semibold tracking-tight">{props.pair.title}</h2>
-          <p class="mt-1.5 max-w-xl text-sm text-[var(--fg-secondary)]">
-            {props.pair.subtitle}
-          </p>
+      <div class="max-w-2xl">
+        <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+          Desktop Client
         </div>
-
-        <SegmentedControl
-          ariaLabel="Desktop theme preview"
-          value={view()}
-          onChange={setView}
-          options={[
-            { value: "compare", label: "Compare" },
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-          ]}
-        />
+        <h2 class="mt-1 text-2xl font-semibold tracking-tight">
+          Native GPUI, matched to your system
+        </h2>
+        <p class="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+          Built in Rust with Zed GPUI for Windows, macOS, and Linux. Toggle the site theme
+          above to preview Light and Dark appearance.
+        </p>
       </div>
 
       <div class="mt-8">
-        <Show when={view() === "compare"}>
-          <div class="relative overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] select-none">
-            <img
-              src={props.pair.dark.src}
-              alt={props.pair.dark.alt}
-              class="block h-auto w-full"
-            />
-            <div
-              class="pointer-events-none absolute inset-0 overflow-hidden"
-              style={{ "clip-path": `inset(0 ${100 - splitPct()}% 0 0)` }}
-            >
-              <img
-                src={props.pair.light.src}
-                alt={props.pair.light.alt}
-                class="block h-auto w-full"
-              />
-            </div>
-
-            {/* Subtle labels */}
-            <span class="pointer-events-none absolute top-3 left-3 rounded bg-white/90 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-900 shadow-xs">
-              Light
-            </span>
-            <span class="pointer-events-none absolute top-3 right-3 rounded bg-zinc-950/90 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-100 shadow-xs">
-              Dark
-            </span>
-
-            {/* Vertical divider line & handle */}
-            <div
-              class="pointer-events-none absolute inset-y-0 w-px bg-white/80 shadow-[0_0_0_1px_rgba(0,0,0,0.35)]"
-              style={{ left: `${splitPct()}%` }}
-            >
-              <div class="absolute top-1/2 left-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-300 bg-white font-mono text-[10px] font-semibold text-zinc-900 shadow-md">
-                ↔
-              </div>
-            </div>
-
-            {/* Accessible full-area range slider */}
-            <input
-              type="range"
-              min={5}
-              max={95}
-              value={splitPct()}
-              aria-label="Compare Light and Dark mode"
-              onInput={(e) => setSplitPct(Number(e.currentTarget.value))}
-              class="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
-            />
-          </div>
-        </Show>
-
-        <Show when={view() === "light"}>
-          <button
-            type="button"
-            onClick={() => props.onZoom(props.pair.light)}
-            class="block w-full overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-strong)]"
-          >
-            <img
-              src={props.pair.light.src}
-              alt={props.pair.light.alt}
-              class="block h-auto w-full"
-            />
-          </button>
-        </Show>
-
-        <Show when={view() === "dark"}>
-          <button
-            type="button"
-            onClick={() => props.onZoom(props.pair.dark)}
-            class="block w-full overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-strong)]"
-          >
-            <img
-              src={props.pair.dark.src}
-              alt={props.pair.dark.alt}
-              class="block h-auto w-full"
-            />
-          </button>
-        </Show>
+        <button
+          type="button"
+          onClick={() => props.onZoom(activeShot())}
+          class="group relative block w-full overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-strong)]"
+        >
+          <img
+            src={props.pair.light.src}
+            alt={props.pair.light.alt}
+            class={`block h-auto w-full transition-opacity duration-300 ${
+              isDark() ? "opacity-0" : "opacity-100"
+            }`}
+          />
+          <img
+            src={props.pair.dark.src}
+            alt={props.pair.dark.alt}
+            class={`absolute inset-0 block h-auto w-full transition-opacity duration-300 ${
+              isDark() ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        </button>
       </div>
     </section>
   );
 }
 
 export function AppPage(props: AppPageProps) {
+  const isDark = useIsDark();
   const [lightbox, setLightbox] = createSignal<ScreenshotItem | null>(null);
   const [showMoreScreens, setShowMoreScreens] = createSignal(false);
+
+  const resolveSrc = (shot: ScreenshotItem) =>
+    isDark() && shot.darkSrc ? shot.darkSrc : shot.src;
 
   createEffect(() => {
     // Reset expanded state when navigating between apps
@@ -302,9 +238,9 @@ export function AppPage(props: AppPageProps) {
         </Show>
       </section>
 
-      {/* Paired Light vs Dark Desktop Showcase */}
+      {/* Theme-Reactive Desktop Showcase */}
       <Show when={props.product.pairedShowcase}>
-        {(pair) => <ThemeComparison pair={pair()} onZoom={setLightbox} />}
+        {(pair) => <ThemedDesktopShowcase pair={pair()} onZoom={setLightbox} />}
       </Show>
 
       {/* Editorial Wide Spotlights */}
@@ -320,7 +256,7 @@ export function AppPage(props: AppPageProps) {
                     class="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--border-strong)]"
                   >
                     <img
-                      src={spot.shot.src}
+                      src={resolveSrc(spot.shot)}
                       alt={spot.shot.alt}
                       loading="lazy"
                       class="block h-auto w-full"
@@ -356,7 +292,7 @@ export function AppPage(props: AppPageProps) {
                 {(shot) => (
                   <figure class="flex flex-col items-center text-center">
                     <DeviceFrame
-                      src={shot.src}
+                      src={resolveSrc(shot)}
                       alt={shot.alt}
                       class="w-56 sm:w-full sm:max-w-[230px]"
                       onClick={() => setLightbox(shot)}
@@ -396,7 +332,7 @@ export function AppPage(props: AppPageProps) {
                       {(shot) => (
                         <figure class="flex flex-col items-center text-center">
                           <DeviceFrame
-                            src={shot.src}
+                            src={resolveSrc(shot)}
                             alt={shot.alt}
                             class="w-full max-w-[180px]"
                             onClick={() => setLightbox(shot)}
@@ -528,7 +464,7 @@ export function AppPage(props: AppPageProps) {
                 </button>
               </div>
               <img
-                src={active().src}
+                src={resolveSrc(active())}
                 alt={active().alt}
                 class="max-h-[82vh] w-auto rounded object-contain"
               />

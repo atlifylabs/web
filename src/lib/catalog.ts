@@ -9,6 +9,7 @@ export type MarkKind = AtlifyMarkKind;
 
 export interface ScreenshotItem {
   src: string;
+  darkSrc?: string;
   label: string;
   alt: string;
   caption?: string;

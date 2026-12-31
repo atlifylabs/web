@@ -10,6 +10,26 @@ function applyTheme(mode: ThemeMode) {
   document.documentElement.classList.toggle("dark", dark);
 }
 
+/** Reactive boolean tracking whether the document is currently in dark mode. */
+export function useIsDark() {
+  const read = () =>
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("dark");
+  const [isDark, setIsDark] = createSignal(read());
+
+  onMount(() => {
+    setIsDark(read());
+    const observer = new MutationObserver(() => setIsDark(read()));
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    onCleanup(() => observer.disconnect());
+  });
+
+  return isDark;
+}
+
 export function ThemeToggle() {
   const [mode, setMode] = createSignal<ThemeMode>("system");
 
