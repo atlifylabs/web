@@ -72,13 +72,11 @@ export default function App() {
 
   createEffect(() => {
     if (isStatusPage()) {
-      document.title = "Relay Status | Atlify Labs";
+      document.title = "Status | Atlify";
       return;
     }
     const product = activeProduct();
-    document.title = product
-      ? `${product.name} | Atlify Labs`
-      : "Atlify Labs | The interconnected OS for humans";
+    document.title = product ? `${product.name} | Atlify` : "Atlify";
   });
 
   const goHomeSection = (hash: string) => (e: MouseEvent) => {
