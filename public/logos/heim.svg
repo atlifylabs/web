@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Heim ("home") — minimalist always-on encrypted home node mark -->
+  <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
+  <path d="M16 30L32 16L48 30" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 26V47H43V26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="36" r="3.5" fill="currentColor"/>
+</svg>

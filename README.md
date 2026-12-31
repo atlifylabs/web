@@ -1,8 +1,8 @@
 # Atlify Web (`atlify.com`)
 
-Official web home for **Atlify Labs** (`atlify.com`) and RFC-0003 domain-anchored release router (`releases.atlify.com/<app>/latest.json`).
+Official website for **Atlify Labs** (`atlify.com`) and RFC-0003 domain-anchored release router (`releases.atlify.com/<app>/latest.json`).
 
-Built strictly to Atlify design standards: Geist + Geist Mono, quiet monochrome Light/Dark/System theme, hairline borders, zero trackers, zero cookies, zero external analytics.
+Built with **SolidJS + Vite + Tailwind CSS v4** (no Next.js, no React). Quiet monochrome Light/Dark/System theme, Geist + Geist Mono typography, zero trackers, and zero cookies.
 
 ## Local Development
 
@@ -14,9 +14,9 @@ npm run dev
 ## Deploy to `atlify.com` (Vercel CLI)
 
 ```bash
-vercel --prod
+vercel deploy --prod
 ```
 
 ## License
 
-Apache-2.0 — see [LICENSE](./LICENSE).
+Apache-2.0. See [LICENSE](./LICENSE).

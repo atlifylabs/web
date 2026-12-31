@@ -1,0 +1,318 @@
+import { For } from "solid-js";
+import { LogoMark } from "./components/LogoMark";
+import { ThemeToggle } from "./components/ThemeToggle";
+import {
+  GITHUB_ORG,
+  PLATFORM_REPOS,
+  ROADMAP_FUTURE,
+  WAVE_1_PRODUCTS,
+} from "./lib/catalog";
+
+const PRINCIPLES = [
+  [
+    "Offline-first",
+    "Local SQLite, Loro CRDTs, and causal logs hold your data on your own devices.",
+  ],
+  [
+    "Iroh as the network",
+    "Encrypted peer-to-peer QUIC with direct hole-punching and an optional Local-only mode.",
+  ],
+  [
+    "Optional home node",
+    "Run Heim on a Raspberry Pi or Lightsail box so devices catch up while others sleep.",
+  ],
+  [
+    "Open and verifiable",
+    "Apache-2.0 libraries, minisign releases, zero accounts, and zero telemetry.",
+  ],
+] as const;
+
+export default function App() {
+  return (
+    <div class="min-h-screen bg-[var(--bg-canvas)] text-[var(--fg-primary)]">
+      {/* Top Navigation */}
+      <header class="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-sm">
+        <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+          <a href="#" class="flex items-center gap-2.5">
+            <LogoMark kind="atlify" class="h-6 w-6" />
+            <span class="text-sm font-semibold tracking-tight">Atlify Labs</span>
+          </a>
+
+          <nav class="hidden items-center gap-6 text-sm text-[var(--fg-secondary)] sm:flex">
+            <a href="#apps" class="hover:text-[var(--fg-primary)]">
+              Apps
+            </a>
+            <a href="#platform" class="hover:text-[var(--fg-primary)]">
+              Platform
+            </a>
+            <a href="#roadmap" class="hover:text-[var(--fg-primary)]">
+              Roadmap
+            </a>
+            <a
+              href="https://status.atlify.com"
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1.5 hover:text-[var(--fg-primary)]"
+            >
+              <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
+              <span>Relays</span>
+            </a>
+          </nav>
+
+          <div class="flex items-center gap-2.5">
+            <ThemeToggle />
+            <a
+              href={`https://github.com/${GITHUB_ORG}`}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex h-8 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--fg-primary)] px-3 text-xs font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="mx-auto max-w-5xl px-6">
+        {/* Hero */}
+        <section class="border-b border-[var(--border-hairline)] py-20 sm:py-28">
+          <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs text-[var(--fg-secondary)]">
+            <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
+            <span>iroh 1.7 p2p · pure rust · zero accounts · zero telemetry</span>
+          </div>
+
+          <h1 class="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
+            The interconnected OS for humans.
+          </h1>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--fg-secondary)] sm:text-lg">
+            Calm, open-source software written in Rust for E-Ink phones, fast native desktops,
+            mobile devices, and your own always-on home node. Pair once by QR code so your
+            messages, audio queues, boards, and keys stay in sync directly over encrypted QUIC.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="#apps"
+              class="inline-flex h-10 items-center rounded-md bg-[var(--fg-primary)] px-4 text-sm font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
+            >
+              Explore the apps
+            </a>
+            <a
+              href={`https://github.com/${GITHUB_ORG}/standards`}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex h-10 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
+            >
+              Design standards &amp; RFCs
+            </a>
+            <a
+              href="https://status.atlify.com"
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border-hairline)] px-4 font-mono text-xs text-[var(--fg-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
+            >
+              <span>status.atlify.com</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          {/* Principles strip */}
+          <div class="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--border-hairline)] sm:grid-cols-4">
+            <For each={PRINCIPLES}>
+              {([title, desc]) => (
+                <div class="bg-[var(--bg-canvas)] p-4">
+                  <div class="text-sm font-medium">{title}</div>
+                  <p class="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">{desc}</p>
+                </div>
+              )}
+            </For>
+          </div>
+        </section>
+
+        {/* Wave 1 Apps */}
+        <section id="apps" class="border-b border-[var(--border-hairline)] py-16 sm:py-20">
+          <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+                Wave 1 · Core Suite
+              </div>
+              <h2 class="mt-1 text-2xl font-semibold tracking-tight">
+                Short Norwegian names. Quiet human tools.
+              </h2>
+            </div>
+            <p class="text-xs text-[var(--fg-muted)]">
+              One repository per app. Protocol, desktop, and mobile ship together.
+            </p>
+          </div>
+
+          <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <For each={WAVE_1_PRODUCTS}>
+              {(p) => (
+                <a
+                  href={p.repo}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="group flex flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)]/50"
+                >
+                  <div>
+                    <div class="flex items-start justify-between gap-4">
+                      <div class="flex items-center gap-3">
+                        <LogoMark kind={p.slug} class="h-9 w-9 shrink-0" />
+                        <div>
+                          <div class="flex items-baseline gap-2">
+                            <span class="text-base font-semibold tracking-tight">{p.name}</span>
+                            <span class="font-mono text-xs text-[var(--fg-muted)]">
+                              /{p.meaning}/
+                            </span>
+                          </div>
+                          <div class="text-xs text-[var(--fg-muted)]">{p.category}</div>
+                        </div>
+                      </div>
+                      <span class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--fg-secondary)]">
+                        {p.status}
+                      </span>
+                    </div>
+
+                    <p class="mt-4 text-sm leading-relaxed text-[var(--fg-secondary)]">
+                      {p.tagline}
+                    </p>
+                  </div>
+
+                  <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 font-mono text-[11px] text-[var(--fg-muted)]">
+                    <span>{p.platforms.join(" · ")}</span>
+                    <span class="text-[var(--fg-secondary)] group-hover:text-[var(--fg-primary)]">
+                      {p.license} ↗
+                    </span>
+                  </div>
+                </a>
+              )}
+            </For>
+          </div>
+        </section>
+
+        {/* Shared Platform */}
+        <section id="platform" class="border-b border-[var(--border-hairline)] py-16 sm:py-20">
+          <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+            Shared Platform · Apache-2.0
+          </div>
+          <h2 class="mt-1 text-2xl font-semibold tracking-tight">
+            One foundation across desktop, E-Ink, Android, iOS, and home nodes.
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm text-[var(--fg-secondary)]">
+            Every Atlify app shares the same transport, identity, sync, and UI primitives. Local
+            and CI Rust builds share compiled artifacts through{" "}
+            <code class="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs">
+              mr-boxington
+            </code>
+            .
+          </p>
+
+          <div class="mt-8 divide-y divide-[var(--border-hairline)] rounded-lg border border-[var(--border-hairline)]">
+            <For each={PLATFORM_REPOS}>
+              {(item) => (
+                <a
+                  href={item.repo}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="group flex flex-col gap-2 p-4 transition-colors hover:bg-[var(--bg-surface)] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+                >
+                  <div class="min-w-44">
+                    <div class="font-mono text-sm font-medium">atlifylabs/{item.name}</div>
+                    <div class="text-xs text-[var(--fg-muted)]">{item.layer}</div>
+                  </div>
+                  <p class="flex-1 text-sm text-[var(--fg-secondary)]">{item.description}</p>
+                  <span class="shrink-0 font-mono text-xs text-[var(--fg-muted)] group-hover:text-[var(--fg-primary)]">
+                    {item.license} ↗
+                  </span>
+                </a>
+              )}
+            </For>
+          </div>
+        </section>
+
+        {/* Roadmap */}
+        <section id="roadmap" class="py-16 sm:py-20">
+          <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+                Waves 2 to 4 · Roadmap
+              </div>
+              <h2 class="mt-1 text-2xl font-semibold tracking-tight">What comes next</h2>
+            </div>
+            <a
+              href={`https://github.com/${GITHUB_ORG}/standards/blob/main/ROADMAP.md`}
+              target="_blank"
+              rel="noreferrer"
+              class="font-mono text-xs text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
+            >
+              Read full ROADMAP.md ↗
+            </a>
+          </div>
+
+          <div class="mt-8 overflow-x-auto rounded-lg border border-[var(--border-hairline)]">
+            <table class="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr class="border-b border-[var(--border-hairline)] bg-[var(--bg-sidebar)] font-mono text-xs text-[var(--fg-muted)]">
+                  <th class="px-4 py-2.5 font-medium">Wave</th>
+                  <th class="px-4 py-2.5 font-medium">Name</th>
+                  <th class="px-4 py-2.5 font-medium">Replaces</th>
+                  <th class="px-4 py-2.5 font-medium">Scope</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border-hairline)]">
+                <For each={ROADMAP_FUTURE}>
+                  {(row) => (
+                    <tr class="hover:bg-[var(--bg-surface)]/60">
+                      <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-[var(--fg-muted)]">
+                        {row.wave}
+                      </td>
+                      <td class="whitespace-nowrap px-4 py-3 font-mono text-sm font-medium">
+                        {row.slug}{" "}
+                        <span class="text-xs font-normal text-[var(--fg-muted)]">
+                          /{row.meaning}/
+                        </span>
+                      </td>
+                      <td class="whitespace-nowrap px-4 py-3 text-xs text-[var(--fg-secondary)]">
+                        {row.replaces}
+                      </td>
+                      <td class="px-4 py-3 text-sm text-[var(--fg-secondary)]">{row.summary}</td>
+                    </tr>
+                  )}
+                </For>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer class="border-t border-[var(--border-hairline)] bg-[var(--bg-sidebar)]">
+        <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-[var(--fg-muted)] sm:flex-row sm:items-center">
+          <div class="flex items-center gap-2">
+            <LogoMark kind="atlify" class="h-4 w-4 text-[var(--fg-primary)]" />
+            <span>Atlify Labs · Open source under Apache-2.0 · Zero telemetry</span>
+          </div>
+          <div class="flex items-center gap-5 font-mono">
+            <a
+              href={`https://github.com/${GITHUB_ORG}`}
+              target="_blank"
+              rel="noreferrer"
+              class="hover:text-[var(--fg-primary)]"
+            >
+              github.com/atlifylabs
+            </a>
+            <a
+              href="https://status.atlify.com"
+              target="_blank"
+              rel="noreferrer"
+              class="hover:text-[var(--fg-primary)]"
+            >
+              status.atlify.com
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

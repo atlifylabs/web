@@ -7,7 +7,7 @@ on:
 
 jobs:
   web:
-    name: Build & Typecheck (Next.js)
+    name: Build & Typecheck (SolidJS + Vite)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
