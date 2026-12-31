@@ -94,7 +94,7 @@ export default function App() {
   };
 
   return (
-    <div class="min-h-screen bg-[var(--bg-canvas)] text-[var(--fg-primary)]">
+    <div class="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--fg-primary)]">
       {/* Top Navigation */}
       <header class="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-sm">
         <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
@@ -161,6 +161,7 @@ export default function App() {
         </div>
       </header>
 
+      <div class="flex-1">
       <Switch
         fallback={
           <main class="mx-auto max-w-5xl px-6">
@@ -405,9 +406,10 @@ export default function App() {
           {(product) => <AppPage product={product()} onNavigate={navigate} />}
         </Match>
       </Switch>
+      </div>
 
       {/* Footer */}
-      <footer class="border-t border-[var(--border-hairline)] bg-[var(--bg-sidebar)]">
+      <footer class="mt-auto border-t border-[var(--border-hairline)] bg-[var(--bg-sidebar)]">
         <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-[var(--fg-muted)] sm:flex-row sm:items-center">
           <div class="flex items-center gap-2">
             <LogoMark kind="atlify" class="h-4 w-4 text-[var(--fg-primary)]" />

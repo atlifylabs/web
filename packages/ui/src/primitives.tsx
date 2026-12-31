@@ -1,17 +1,5 @@
 import { For, Show, createSignal, type JSX } from "solid-js";
 
-export function Badge(props: { children: JSX.Element; class?: string }) {
-  return (
-    <span
-      class={`inline-flex items-center rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--fg-secondary)] ${
-        props.class ?? ""
-      }`}
-    >
-      {props.children}
-    </span>
-  );
-}
-
 export function StatusPill(props: {
   label: string;
   tone?: "ok" | "warn" | "error";
