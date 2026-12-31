@@ -13,6 +13,10 @@
       "source": "/:app",
       "has": [{ "type": "host", "value": "releases.atlify.com" }],
       "destination": "/api/releases/:app"
+    },
+    {
+      "source": "/(skriv|tavle|lytt|heim|gnist|hvisk)",
+      "destination": "/index.html"
     }
   ]
 }
