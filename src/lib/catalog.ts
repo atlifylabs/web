@@ -48,6 +48,9 @@ export interface Product {
   license: "Apache-2.0" | "GPL-3.0";
   licenseNote?: string;
   status: string;
+  latestRelease?: {
+    version: string;
+  };
   repo?: string;
   releasesUrl?: string;
   highlights: string[];
@@ -81,6 +84,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     platforms: ["E-Ink Android", "Windows", "macOS", "Linux"],
     license: "Apache-2.0",
     status: "Active",
+    latestRelease: { version: "v0.2.0" },
     repo: `https://github.com/${GITHUB_ORG}/skriv`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/skriv/releases/latest`,
     highlights: [
@@ -101,7 +105,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     pairedShowcase: {
       title: "Light & Dark mode on Desktop",
       subtitle:
-        "Drag the divider or switch modes to compare the exact same conversation in Light and Dark appearance.",
+        "Switch the site theme above to compare the same conversation in Light and Dark appearance.",
       light: {
         src: rawAsset("skriv", "docs/screenshots/desktop-light.png"),
         label: "Desktop Light mode",
@@ -188,6 +192,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     platforms: ["Windows", "macOS", "Linux", "CLI", "iOS"],
     license: "Apache-2.0",
     status: "Active",
+    latestRelease: { version: "v0.1.3" },
     repo: `https://github.com/${GITHUB_ORG}/tavle`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/tavle/releases/latest`,
     highlights: [
@@ -213,6 +218,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     platforms: ["Desktop GPUI", "E-Ink Android", "Android"],
     license: "Apache-2.0",
     status: "Active",
+    latestRelease: { version: "v0.1.0" },
     repo: `https://github.com/${GITHUB_ORG}/lytt`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/lytt/releases/latest`,
     highlights: [
@@ -237,6 +243,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     platforms: ["Linux ARM64", "Linux x86_64", "Docker"],
     license: "Apache-2.0",
     status: "New",
+    latestRelease: { version: "v0.1.0" },
     repo: `https://github.com/${GITHUB_ORG}/heim`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/heim/releases/latest`,
     highlights: [
@@ -262,6 +269,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     platforms: ["E-Ink Android", "Android"],
     license: "Apache-2.0",
     status: "Active",
+    latestRelease: { version: "v1.7.0" },
     repo: `https://github.com/${GITHUB_ORG}/gnist`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/gnist/releases/latest`,
     highlights: [
@@ -333,6 +341,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     licenseNote:
       "Hvisk is licensed under GPL-3.0 because it links Signal's official Rust libsignal and RingRTC libraries (AGPL-3.0). All other Atlify Labs repositories are Apache-2.0.",
     status: "Active",
+    latestRelease: { version: "v0.3.0" },
     repo: `https://github.com/${GITHUB_ORG}/hvisk`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/hvisk/releases/latest`,
     highlights: [

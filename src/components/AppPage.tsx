@@ -129,6 +129,26 @@ export function AppPage(props: AppPageProps) {
                     </span>
                   </div>
                   <div class="mt-2 flex flex-wrap items-center gap-2">
+                    <Show when={props.product.latestRelease}>
+                      {(rel) => (
+                        <Show
+                          when={props.product.releasesUrl}
+                          fallback={<Badge>Latest · {rel().version}</Badge>}
+                        >
+                          {(relUrl) => (
+                            <a
+                              href={relUrl()}
+                              target="_blank"
+                              rel="noreferrer"
+                              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--fg-primary)] transition-colors hover:border-[var(--border-strong)]"
+                            >
+                              <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-green)]" />
+                              <span>Latest release · {rel().version}</span>
+                            </a>
+                          )}
+                        </Show>
+                      )}
+                    </Show>
                     <Badge>{props.product.status}</Badge>
                     <Badge>{props.product.license}</Badge>
                     <span class="font-mono text-xs text-[var(--fg-muted)]">
@@ -165,9 +185,11 @@ export function AppPage(props: AppPageProps) {
                           href={relUrl()}
                           target="_blank"
                           rel="noreferrer"
-                          class="inline-flex h-9 items-center rounded-md bg-[var(--fg-primary)] px-4 text-xs font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
+                          class="inline-flex h-9 cursor-pointer items-center rounded-md bg-[var(--fg-primary)] px-4 text-xs font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
                         >
-                          Latest release ↗
+                          {props.product.latestRelease
+                            ? `Latest release (${props.product.latestRelease.version}) ↗`
+                            : "Latest release ↗"}
                         </a>
                       )}
                     </Show>
@@ -175,7 +197,7 @@ export function AppPage(props: AppPageProps) {
                       href={repoUrl()}
                       target="_blank"
                       rel="noreferrer"
-                      class="inline-flex h-9 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
+                      class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--fg-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
                     >
                       Source on GitHub ↗
                     </a>
@@ -353,7 +375,7 @@ export function AppPage(props: AppPageProps) {
 
       {/* Capabilities & Developer Quickstart */}
       <section class="grid grid-cols-1 gap-10 py-16 sm:py-20 md:grid-cols-12">
-        <div class="md:col-span-7">
+        <div class="md:col-span-6">
           <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
             Overview
           </div>
@@ -373,7 +395,7 @@ export function AppPage(props: AppPageProps) {
           </ul>
         </div>
 
-        <div class="md:col-span-5">
+        <div class="md:col-span-6">
           <Show
             when={props.product.quickstartCode}
             fallback={

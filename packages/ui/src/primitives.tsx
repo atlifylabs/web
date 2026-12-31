@@ -62,7 +62,7 @@ export function SegmentedControl<T extends string>(props: {
           <button
             type="button"
             onClick={() => props.onChange(opt.value)}
-            class={`rounded px-2.5 py-1 transition-colors ${
+            class={`cursor-pointer rounded px-2.5 py-1 transition-colors ${
               props.value === opt.value
                 ? "bg-[var(--bg-canvas)] font-medium text-[var(--fg-primary)] shadow-xs"
                 : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
@@ -82,7 +82,7 @@ export function CodeBlock(props: { code: string; label?: string }) {
   const copy = () => {
     navigator.clipboard?.writeText(props.code);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setTimeout(() => setCopied(false), 1600);
   };
 
   return (
@@ -92,12 +92,44 @@ export function CodeBlock(props: { code: string; label?: string }) {
         <button
           type="button"
           onClick={copy}
-          class="text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
+          aria-label={copied() ? "Copied to clipboard" : "Copy to clipboard"}
+          title={copied() ? "Copied" : "Copy"}
+          class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--fg-primary)]"
         >
-          {copied() ? "Copied" : "Copy"}
+          <Show
+            when={copied()}
+            fallback={
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3.5 w-3.5"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+              </svg>
+            }
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-3.5 w-3.5 text-[var(--accent-green)]"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </Show>
         </button>
       </div>
-      <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[var(--fg-primary)]">
+      <pre class="whitespace-pre-wrap break-words p-4 font-mono text-xs leading-relaxed text-[var(--fg-primary)]">
         <code>{props.code}</code>
       </pre>
     </div>
@@ -115,7 +147,7 @@ export function DeviceFrame(props: {
     <button
       type="button"
       onClick={props.onClick}
-      class={`group block overflow-hidden rounded-[22px] border border-zinc-200/90 bg-white p-2 shadow-[0_8px_28px_rgba(0,0,0,0.06)] transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] dark:hover:border-zinc-700 ${
+      class={`group block cursor-pointer overflow-hidden rounded-[22px] border border-zinc-200/90 bg-white p-2 shadow-[0_8px_28px_rgba(0,0,0,0.06)] transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] dark:hover:border-zinc-700 ${
         props.class ?? ""
       }`}
     >

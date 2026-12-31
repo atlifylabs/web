@@ -984,7 +984,7 @@ export function StatusPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleCopy(node.url)}
-                                  class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-muted)] transition-colors hover:text-[var(--fg-primary)]"
+                                  class="inline-flex cursor-pointer items-center gap-1.5 font-mono text-xs text-[var(--fg-muted)] transition-colors hover:text-[var(--fg-primary)]"
                                 >
                                   {node.url}
                                   {copiedHost() === node.url ? (
@@ -1145,7 +1145,7 @@ export function StatusPage() {
                           <button
                             type="button"
                             onClick={() => handleCopy("relays.atlify.com")}
-                            class="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--fg-primary)]"
+                            class="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-[var(--fg-primary)]"
                             title="Copy DNS TXT discovery hostname"
                           >
                             relays.atlify.com

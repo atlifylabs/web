@@ -63,7 +63,7 @@ export function ThemeToggle() {
       onClick={cycle}
       aria-label={`Color theme: ${label()}`}
       title={`Theme: ${label()} (click to switch)`}
-      class="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 font-mono text-xs text-[var(--fg-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
+      class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 font-mono text-xs text-[var(--fg-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
     >
       <span class="inline-block h-2 w-2 rounded-full bg-[var(--fg-primary)]" />
       <span>{label()}</span>
