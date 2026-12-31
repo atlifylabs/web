@@ -1,3 +1,4 @@
+import { LogoMark, ThemeToggle } from "@atlify/ui";
 import {
   For,
   Match,
@@ -8,9 +9,7 @@ import {
   onCleanup,
 } from "solid-js";
 import { AppPage } from "./components/AppPage";
-import { LogoMark } from "./components/LogoMark";
 import { StatusPage } from "./components/StatusPage";
-import { ThemeToggle } from "./components/ThemeToggle";
 import {
   FUTURE_PRODUCTS,
   GITHUB_ORG,
@@ -277,9 +276,9 @@ export default function App() {
                       <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 font-mono text-[11px] text-[var(--fg-muted)]">
                         <span>{p.platforms.join(" · ")}</span>
                         <span class="text-[var(--fg-secondary)] group-hover:text-[var(--fg-primary)]">
-                          {p.screenshotGroups || p.pairedShowcase
-                            ? "Screenshots & details →"
-                            : "Details →"}
+                          {p.deviceShowcase || p.pairedShowcase
+                            ? "Overview & screens →"
+                            : "Overview →"}
                         </span>
                       </div>
                     </a>

@@ -1,7 +1,23 @@
 import { Switch, Match } from "solid-js";
-import type { MarkKind } from "../lib/catalog";
 
-export function LogoMark(props: { kind: MarkKind; class?: string }) {
+export type AtlifyMarkKind =
+  | "atlify"
+  | "skriv"
+  | "tavle"
+  | "lytt"
+  | "heim"
+  | "gnist"
+  | "hvisk"
+  | "kilde"
+  | "ark"
+  | "hvelv"
+  | "brev"
+  | "tid"
+  | "folk"
+  | "glimt"
+  | "bil";
+
+export function LogoMark(props: { kind: AtlifyMarkKind; class?: string }) {
   const cls = () => props.class ?? "h-7 w-7";
 
   return (

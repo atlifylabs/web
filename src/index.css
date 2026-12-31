@@ -1,36 +1,6 @@
 @import "tailwindcss";
-
-:root {
-  --bg-canvas: #ffffff;
-  --bg-sidebar: #f7f7f9;
-  --bg-surface: #f3f3f6;
-  --bg-surface-hover: #ececf1;
-  --border-hairline: #e4e4e7;
-  --border-strong: #c8c8d0;
-  --fg-primary: #111111;
-  --fg-secondary: #3f3f46;
-  --fg-muted: #71717a;
-  --accent-blue: #0066e0;
-  --accent-green: #15803d;
-  --accent-amber: #d97706;
-  --accent-red: #dc2626;
-}
-
-.dark {
-  --bg-canvas: #0a0a0a;
-  --bg-sidebar: #050505;
-  --bg-surface: #131313;
-  --bg-surface-hover: #1a1a1a;
-  --border-hairline: #222222;
-  --border-strong: #383838;
-  --fg-primary: #ededed;
-  --fg-secondary: #b4b4b4;
-  --fg-muted: #7e7e7e;
-  --accent-blue: #0070f3;
-  --accent-green: #30a46c;
-  --accent-amber: #f5a623;
-  --accent-red: #e5484d;
-}
+@import "../packages/ui/src/tokens.css";
+@source "../packages/ui/src";
 
 html,
 body {

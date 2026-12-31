@@ -1,19 +1,148 @@
+import {
+  Badge,
+  CodeBlock,
+  DeviceFrame,
+  LogoMark,
+  SegmentedControl,
+} from "@atlify/ui";
 import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
-import { GITHUB_ORG, type Product, type ScreenshotItem } from "../lib/catalog";
-import { LogoMark } from "./LogoMark";
+import {
+  GITHUB_ORG,
+  type PairedThemeScreenshot,
+  type Product,
+  type ScreenshotItem,
+} from "../lib/catalog";
 
 interface AppPageProps {
   product: Product;
   onNavigate: (path: string) => void;
 }
 
-type PairMode = "split" | "light" | "dark";
-type BackdropMode = "light" | "dark";
+type CompareView = "compare" | "light" | "dark";
+
+function ThemeComparison(props: {
+  pair: PairedThemeScreenshot;
+  onZoom: (shot: ScreenshotItem) => void;
+}) {
+  const [view, setView] = createSignal<CompareView>("compare");
+  const [splitPct, setSplitPct] = createSignal(50);
+
+  return (
+    <section class="border-b border-[var(--border-hairline)] py-16 sm:py-20">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+            Appearance
+          </div>
+          <h2 class="mt-1 text-2xl font-semibold tracking-tight">{props.pair.title}</h2>
+          <p class="mt-1.5 max-w-xl text-sm text-[var(--fg-secondary)]">
+            {props.pair.subtitle}
+          </p>
+        </div>
+
+        <SegmentedControl
+          ariaLabel="Desktop theme preview"
+          value={view()}
+          onChange={setView}
+          options={[
+            { value: "compare", label: "Compare" },
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" },
+          ]}
+        />
+      </div>
+
+      <div class="mt-8">
+        <Show when={view() === "compare"}>
+          <div class="relative overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] select-none">
+            <img
+              src={props.pair.dark.src}
+              alt={props.pair.dark.alt}
+              class="block h-auto w-full"
+            />
+            <div
+              class="pointer-events-none absolute inset-0 overflow-hidden"
+              style={{ "clip-path": `inset(0 ${100 - splitPct()}% 0 0)` }}
+            >
+              <img
+                src={props.pair.light.src}
+                alt={props.pair.light.alt}
+                class="block h-auto w-full"
+              />
+            </div>
+
+            {/* Subtle labels */}
+            <span class="pointer-events-none absolute top-3 left-3 rounded bg-white/90 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-900 shadow-xs">
+              Light
+            </span>
+            <span class="pointer-events-none absolute top-3 right-3 rounded bg-zinc-950/90 px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-100 shadow-xs">
+              Dark
+            </span>
+
+            {/* Vertical divider line & handle */}
+            <div
+              class="pointer-events-none absolute inset-y-0 w-px bg-white/80 shadow-[0_0_0_1px_rgba(0,0,0,0.35)]"
+              style={{ left: `${splitPct()}%` }}
+            >
+              <div class="absolute top-1/2 left-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-300 bg-white font-mono text-[10px] font-semibold text-zinc-900 shadow-md">
+                ↔
+              </div>
+            </div>
+
+            {/* Accessible full-area range slider */}
+            <input
+              type="range"
+              min={5}
+              max={95}
+              value={splitPct()}
+              aria-label="Compare Light and Dark mode"
+              onInput={(e) => setSplitPct(Number(e.currentTarget.value))}
+              class="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+            />
+          </div>
+        </Show>
+
+        <Show when={view() === "light"}>
+          <button
+            type="button"
+            onClick={() => props.onZoom(props.pair.light)}
+            class="block w-full overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-strong)]"
+          >
+            <img
+              src={props.pair.light.src}
+              alt={props.pair.light.alt}
+              class="block h-auto w-full"
+            />
+          </button>
+        </Show>
+
+        <Show when={view() === "dark"}>
+          <button
+            type="button"
+            onClick={() => props.onZoom(props.pair.dark)}
+            class="block w-full overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-strong)]"
+          >
+            <img
+              src={props.pair.dark.src}
+              alt={props.pair.dark.alt}
+              class="block h-auto w-full"
+            />
+          </button>
+        </Show>
+      </div>
+    </section>
+  );
+}
 
 export function AppPage(props: AppPageProps) {
   const [lightbox, setLightbox] = createSignal<ScreenshotItem | null>(null);
-  const [pairMode, setPairMode] = createSignal<PairMode>("split");
-  const [einkBackdrop, setEinkBackdrop] = createSignal<BackdropMode>("light");
+  const [showMoreScreens, setShowMoreScreens] = createSignal(false);
+
+  createEffect(() => {
+    // Reset expanded state when navigating between apps
+    void props.product.slug;
+    setShowMoreScreens(false);
+  });
 
   createEffect(() => {
     const active = lightbox();
@@ -25,9 +154,11 @@ export function AppPage(props: AppPageProps) {
     onCleanup(() => window.removeEventListener("keydown", onKey));
   });
 
+  const isSplitPhoneHero = () => props.product.heroMedia?.kind === "phone";
+
   return (
     <main class="mx-auto max-w-5xl px-6">
-      {/* Breadcrumb & Hero */}
+      {/* Hero */}
       <section class="border-b border-[var(--border-hairline)] py-14 sm:py-20">
         <a
           href="/"
@@ -41,98 +172,126 @@ export function AppPage(props: AppPageProps) {
           <span>All Atlify apps</span>
         </a>
 
-        <div class="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div class="flex items-start gap-4">
-            <LogoMark kind={props.product.slug} class="h-12 w-12 shrink-0" />
-            <div>
-              <div class="flex flex-wrap items-baseline gap-2.5">
-                <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-                  {props.product.name}
-                </h1>
-                <span class="font-mono text-sm text-[var(--fg-muted)]">
-                  /{props.product.meaning}/
-                </span>
-                <span class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs text-[var(--fg-secondary)]">
-                  {props.product.wave} · {props.product.status}
-                </span>
-                <span class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs text-[var(--fg-secondary)]">
-                  {props.product.license}
-                </span>
+        <div
+          class={
+            isSplitPhoneHero()
+              ? "mt-8 grid grid-cols-1 items-center gap-10 md:grid-cols-12"
+              : "mt-8"
+          }
+        >
+          <div class={isSplitPhoneHero() ? "md:col-span-7" : ""}>
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+              <div class="flex items-start gap-4">
+                <LogoMark kind={props.product.slug} class="h-12 w-12 shrink-0" />
+                <div>
+                  <div class="flex flex-wrap items-baseline gap-2.5">
+                    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+                      {props.product.name}
+                    </h1>
+                    <span class="font-mono text-sm text-[var(--fg-muted)]">
+                      {props.product.meaning}
+                    </span>
+                  </div>
+                  <div class="mt-2 flex flex-wrap items-center gap-2">
+                    <Badge>{props.product.wave}</Badge>
+                    <Badge>{props.product.license}</Badge>
+                    <span class="font-mono text-xs text-[var(--fg-muted)]">
+                      {props.product.platforms.join(" · ")}
+                    </span>
+                  </div>
+                </div>
               </div>
-              <p class="mt-1 text-sm text-[var(--fg-muted)]">
-                {props.product.category} · {props.product.platforms.join(" · ")}
-              </p>
             </div>
-          </div>
 
-          <div class="flex flex-wrap items-center gap-2.5">
-            <Show
-              when={props.product.repo}
-              fallback={
-                <a
-                  href={`https://github.com/${GITHUB_ORG}/standards/blob/main/ROADMAP.md`}
-                  target="_blank"
-                  rel="noreferrer"
-                  class="inline-flex h-9 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
-                >
-                  View in ROADMAP.md ↗
-                </a>
-              }
-            >
-              {(repoUrl) => (
-                <>
-                  <Show when={props.product.releasesUrl}>
-                    {(relUrl) => (
-                      <a
-                        href={relUrl()}
-                        target="_blank"
-                        rel="noreferrer"
-                        class="inline-flex h-9 items-center rounded-md bg-[var(--fg-primary)] px-4 text-xs font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
-                      >
-                        Latest release ↗
-                      </a>
-                    )}
-                  </Show>
+            <p class="mt-6 max-w-2xl text-base leading-relaxed text-[var(--fg-secondary)]">
+              {props.product.summary}
+            </p>
+
+            <div class="mt-7 flex flex-wrap items-center gap-2.5">
+              <Show
+                when={props.product.repo}
+                fallback={
                   <a
-                    href={repoUrl()}
+                    href={`https://github.com/${GITHUB_ORG}/standards/blob/main/ROADMAP.md`}
                     target="_blank"
                     rel="noreferrer"
                     class="inline-flex h-9 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
                   >
-                    Source on GitHub ↗
+                    View in ROADMAP.md ↗
                   </a>
-                </>
+                }
+              >
+                {(repoUrl) => (
+                  <>
+                    <Show when={props.product.releasesUrl}>
+                      {(relUrl) => (
+                        <a
+                          href={relUrl()}
+                          target="_blank"
+                          rel="noreferrer"
+                          class="inline-flex h-9 items-center rounded-md bg-[var(--fg-primary)] px-4 text-xs font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
+                        >
+                          Latest release ↗
+                        </a>
+                      )}
+                    </Show>
+                    <a
+                      href={repoUrl()}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="inline-flex h-9 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
+                    >
+                      Source on GitHub ↗
+                    </a>
+                  </>
+                )}
+              </Show>
+            </div>
+
+            <Show when={props.product.licenseNote}>
+              {(note) => (
+                <p class="mt-5 max-w-2xl rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--fg-secondary)]">
+                  {note()}
+                </p>
               )}
             </Show>
           </div>
+
+          {/* Phone-Split Hero (e.g. Gnist live E-Ink demo) */}
+          <Show when={isSplitPhoneHero() && props.product.heroMedia}>
+            {(media) => (
+              <figure class="flex flex-col items-center md:col-span-5">
+                <DeviceFrame
+                  src={media().src}
+                  alt={media().alt}
+                  eager
+                  class="w-60 sm:w-64"
+                  onClick={() =>
+                    setLightbox({
+                      src: media().src,
+                      label: props.product.name,
+                      alt: media().alt,
+                    })
+                  }
+                />
+                <figcaption class="mt-3 max-w-xs text-center font-mono text-[11px] leading-relaxed text-[var(--fg-muted)]">
+                  {media().caption}
+                </figcaption>
+              </figure>
+            )}
+          </Show>
         </div>
 
-        <p class="mt-6 max-w-3xl text-base leading-relaxed text-[var(--fg-secondary)]">
-          {props.product.summary}
-        </p>
-
-        <Show when={props.product.licenseNote}>
-          {(note) => (
-            <p class="mt-4 max-w-3xl rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--fg-secondary)]">
-              {note()}
-            </p>
-          )}
-        </Show>
-
-        {/* Optional Hero Demo Media */}
-        <Show when={props.product.heroMedia}>
+        {/* Wide Hero Media (e.g. Skriv live CRDT draft sync) */}
+        <Show when={!isSplitPhoneHero() && props.product.heroMedia}>
           {(media) => (
-            <figure class="mt-10 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 sm:p-4">
-              <div class="flex justify-center">
+            <figure class="mt-12">
+              <div class="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2 sm:p-3">
                 <img
                   src={media().src}
                   alt={media().alt}
                   loading="eager"
-                  class={
-                    media().kind === "phone"
-                      ? "max-h-[460px] w-auto rounded border border-[var(--border-hairline)]"
-                      : "w-full rounded border border-[var(--border-hairline)]"
-                  }
+                  class="block w-full rounded-lg border border-[var(--border-hairline)]"
                 />
               </div>
               <figcaption class="mt-3 text-center font-mono text-xs text-[var(--fg-muted)]">
@@ -145,209 +304,119 @@ export function AppPage(props: AppPageProps) {
 
       {/* Paired Light vs Dark Desktop Showcase */}
       <Show when={props.product.pairedShowcase}>
-        {(pair) => (
-          <section class="border-b border-[var(--border-hairline)] py-14 sm:py-16">
-            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-                  Light vs Dark
-                </div>
-                <h2 class="mt-1 text-xl font-semibold tracking-tight">{pair().title}</h2>
-                <Show when={pair().subtitle}>
-                  {(sub) => <p class="mt-1 text-xs text-[var(--fg-muted)]">{sub()}</p>}
-                </Show>
-              </div>
-
-              <div
-                role="group"
-                aria-label="Screenshot theme view"
-                class="inline-flex items-center self-start rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5 font-mono text-xs"
-              >
-                {(
-                  [
-                    ["split", "Light vs Dark"],
-                    ["light", "Light"],
-                    ["dark", "Dark"],
-                  ] as const
-                ).map(([value, label]) => (
-                  <button
-                    type="button"
-                    onClick={() => setPairMode(value)}
-                    class={`rounded px-2.5 py-1 transition-colors ${
-                      pairMode() === value
-                        ? "bg-[var(--bg-canvas)] font-medium text-[var(--fg-primary)] shadow-xs"
-                        : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div
-              class={
-                pairMode() === "split"
-                  ? "mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"
-                  : "mt-6 grid grid-cols-1"
-              }
-            >
-              <Show when={pairMode() === "split" || pairMode() === "light"}>
-                <button
-                  type="button"
-                  onClick={() => setLightbox(pair().light)}
-                  class="group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 text-left transition-colors hover:border-zinc-400"
-                >
-                  <div class="p-3">
-                    <img
-                      src={pair().light.src}
-                      alt={pair().light.alt}
-                      class="h-auto w-full rounded border border-zinc-200"
-                    />
-                  </div>
-                  <div class="flex items-center justify-between border-t border-zinc-200 bg-white px-3.5 py-2 font-mono text-[11px] text-zinc-700">
-                    <span>{pair().light.label}</span>
-                    <span class="text-zinc-400 group-hover:text-zinc-700">Zoom</span>
-                  </div>
-                </button>
-              </Show>
-
-              <Show when={pairMode() === "split" || pairMode() === "dark"}>
-                <button
-                  type="button"
-                  onClick={() => setLightbox(pair().dark)}
-                  class="group flex flex-col overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 text-left transition-colors hover:border-zinc-600"
-                >
-                  <div class="p-3">
-                    <img
-                      src={pair().dark.src}
-                      alt={pair().dark.alt}
-                      class="h-auto w-full rounded border border-zinc-800"
-                    />
-                  </div>
-                  <div class="flex items-center justify-between border-t border-zinc-800 bg-zinc-900 px-3.5 py-2 font-mono text-[11px] text-zinc-200">
-                    <span>{pair().dark.label}</span>
-                    <span class="text-zinc-500 group-hover:text-zinc-200">Zoom</span>
-                  </div>
-                </button>
-              </Show>
-            </div>
-          </section>
-        )}
+        {(pair) => <ThemeComparison pair={pair()} onZoom={setLightbox} />}
       </Show>
 
-      {/* Screenshot Galleries */}
-      <Show when={props.product.screenshotGroups && props.product.screenshotGroups.length > 0}>
-        <section class="border-b border-[var(--border-hairline)] py-14 sm:py-16">
-          <div class="space-y-12">
-            <For each={props.product.screenshotGroups}>
-              {(group) => (
-                <div>
-                  <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                    <div>
-                      <h2 class="text-xl font-semibold tracking-tight">{group.title}</h2>
-                      <Show when={group.subtitle}>
-                        {(sub) => (
-                          <p class="mt-1 text-xs text-[var(--fg-muted)]">{sub()}</p>
-                        )}
-                      </Show>
-                    </div>
-
-                    <Show
-                      when={group.eink}
-                      fallback={
-                        <span class="font-mono text-[11px] text-[var(--fg-muted)]">
-                          Click any screenshot to zoom
-                        </span>
-                      }
-                    >
-                      <div class="inline-flex items-center self-start rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5 font-mono text-[11px]">
-                        <button
-                          type="button"
-                          onClick={() => setEinkBackdrop("light")}
-                          class={`rounded px-2.5 py-1 transition-colors ${
-                            einkBackdrop() === "light"
-                              ? "bg-[var(--bg-canvas)] font-medium text-[var(--fg-primary)]"
-                              : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-                          }`}
-                        >
-                          Light frame
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEinkBackdrop("dark")}
-                          class={`rounded px-2.5 py-1 transition-colors ${
-                            einkBackdrop() === "dark"
-                              ? "bg-[var(--bg-canvas)] font-medium text-[var(--fg-primary)]"
-                              : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-                          }`}
-                        >
-                          Dark frame
-                        </button>
-                      </div>
-                    </Show>
-                  </div>
-
-                  <div
-                    class={
-                      group.layout === "wide"
-                        ? "mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"
-                        : "mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
-                    }
+      {/* Editorial Wide Spotlights */}
+      <Show when={props.product.spotlights && props.product.spotlights.length > 0}>
+        <section class="border-b border-[var(--border-hairline)] py-16 sm:py-20">
+          <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+            <For each={props.product.spotlights}>
+              {(spot) => (
+                <article class="flex flex-col">
+                  <button
+                    type="button"
+                    onClick={() => setLightbox(spot.shot)}
+                    class="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--border-strong)]"
                   >
-                    <For each={group.items}>
-                      {(shot) => (
-                        <button
-                          type="button"
-                          onClick={() => setLightbox(shot)}
-                          class={`group flex flex-col overflow-hidden rounded-lg border text-left transition-colors ${
-                            group.eink
-                              ? einkBackdrop() === "dark"
-                                ? "border-zinc-800 bg-zinc-950 hover:border-zinc-600"
-                                : "border-zinc-200 bg-zinc-50 hover:border-zinc-400"
-                              : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
-                          }`}
-                        >
-                          <div
-                            class={`flex flex-1 items-center justify-center p-2.5 ${
-                              group.eink
-                                ? einkBackdrop() === "dark"
-                                  ? "bg-zinc-950"
-                                  : "bg-white"
-                                : "bg-[var(--bg-canvas)]"
-                            }`}
-                          >
-                            <img
-                              src={shot.src}
-                              alt={shot.alt}
-                              loading="lazy"
-                              class="h-auto w-full rounded-sm object-contain"
-                            />
-                          </div>
-                          <div
-                            class={`border-t px-3 py-2 font-mono text-[11px] ${
-                              group.eink
-                                ? einkBackdrop() === "dark"
-                                  ? "border-zinc-800 bg-zinc-900 text-zinc-200"
-                                  : "border-zinc-200 bg-zinc-50 text-zinc-700"
-                                : "border-[var(--border-hairline)] text-[var(--fg-secondary)] group-hover:text-[var(--fg-primary)]"
-                            }`}
-                          >
-                            {shot.label}
-                          </div>
-                        </button>
-                      )}
-                    </For>
-                  </div>
-                </div>
+                    <img
+                      src={spot.shot.src}
+                      alt={spot.shot.alt}
+                      loading="lazy"
+                      class="block h-auto w-full"
+                    />
+                  </button>
+                  <h3 class="mt-4 text-base font-semibold tracking-tight">{spot.title}</h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+                    {spot.description}
+                  </p>
+                </article>
               )}
             </For>
           </div>
         </section>
       </Show>
 
+      {/* Curated E-Ink Device Showcase (3 focal screens + optional expand) */}
+      <Show when={props.product.deviceShowcase}>
+        {(showcase) => (
+          <section class="border-b border-[var(--border-hairline)] py-16 sm:py-20">
+            <div class="max-w-2xl">
+              <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+                E-Ink Hardware
+              </div>
+              <h2 class="mt-1 text-2xl font-semibold tracking-tight">{showcase().title}</h2>
+              <p class="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+                {showcase().subtitle}
+              </p>
+            </div>
+
+            <div class="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-3">
+              <For each={showcase().featured}>
+                {(shot) => (
+                  <figure class="flex flex-col items-center text-center">
+                    <DeviceFrame
+                      src={shot.src}
+                      alt={shot.alt}
+                      class="w-56 sm:w-full sm:max-w-[230px]"
+                      onClick={() => setLightbox(shot)}
+                    />
+                    <figcaption class="mt-4 max-w-[230px]">
+                      <div class="text-sm font-medium">{shot.label}</div>
+                      <Show when={shot.caption}>
+                        {(cap) => (
+                          <p class="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">
+                            {cap()}
+                          </p>
+                        )}
+                      </Show>
+                    </figcaption>
+                  </figure>
+                )}
+              </For>
+            </div>
+
+            <Show when={showcase().extra && showcase().extra!.length > 0}>
+              <div class="mt-12 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowMoreScreens((v) => !v)}
+                  class="inline-flex items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 font-mono text-xs text-[var(--fg-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
+                >
+                  <span>
+                    {showMoreScreens()
+                      ? "Hide additional screens"
+                      : `View ${showcase().extra!.length} more screens`}
+                  </span>
+                </button>
+
+                <Show when={showMoreScreens()}>
+                  <div class="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
+                    <For each={showcase().extra}>
+                      {(shot) => (
+                        <figure class="flex flex-col items-center text-center">
+                          <DeviceFrame
+                            src={shot.src}
+                            alt={shot.alt}
+                            class="w-full max-w-[180px]"
+                            onClick={() => setLightbox(shot)}
+                          />
+                          <figcaption class="mt-2.5 font-mono text-[11px] text-[var(--fg-secondary)]">
+                            {shot.label}
+                          </figcaption>
+                        </figure>
+                      )}
+                    </For>
+                  </div>
+                </Show>
+              </div>
+            </Show>
+          </section>
+        )}
+      </Show>
+
       {/* Capabilities & Developer Quickstart */}
-      <section class="grid grid-cols-1 gap-10 py-14 sm:py-16 md:grid-cols-12">
+      <section class="grid grid-cols-1 gap-10 py-16 sm:py-20 md:grid-cols-12">
         <div class="md:col-span-7">
           <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
             Overview
@@ -381,12 +450,12 @@ export function AppPage(props: AppPageProps) {
                 </h2>
                 <div class="mt-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--fg-secondary)]">
                   <p>
-                    {props.product.name} is scheduled for {props.product.wave} and will share the
-                    same Rust SDK (`atlifylabs/sdk`), Android library (`atlifylabs/android`), and
-                    optional Heim home-node replication.
+                    {props.product.name} is planned for {props.product.wave} and will share the
+                    Atlify Rust SDK, Android Compose library, Apple SwiftUI kit, and optional Heim
+                    home-node replication.
                   </p>
                   <p class="mt-3">
-                    Follow progress in{" "}
+                    Track design progress in{" "}
                     <a
                       href={`https://github.com/${GITHUB_ORG}/standards/blob/main/ROADMAP.md`}
                       target="_blank"
@@ -406,12 +475,10 @@ export function AppPage(props: AppPageProps) {
                 <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
                   Developers
                 </div>
-                <h2 class="mt-1 text-xl font-semibold tracking-tight">
+                <h2 class="mt-1 mb-4 text-xl font-semibold tracking-tight">
                   {props.product.quickstartTitle}
                 </h2>
-                <pre class="mt-4 overflow-x-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 font-mono text-xs leading-relaxed text-[var(--fg-primary)]">
-                  <code>{code()}</code>
-                </pre>
+                <CodeBlock code={code()} label={props.product.slug} />
                 <Show when={props.product.repo}>
                   {(repoUrl) => (
                     <p class="mt-3 text-xs text-[var(--fg-muted)]">
