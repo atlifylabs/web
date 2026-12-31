@@ -1,6 +1,5 @@
 import { useIsDark } from "@atlify/ui";
 import { onCleanup, onMount } from "solid-js";
-import { GNIST_CAR_OPS, GNIST_CAR_VIEW } from "../lib/gnist-car-paths";
 
 interface Palette {
   dark: boolean;
@@ -54,12 +53,6 @@ function getPalette(dark: boolean): Palette {
 
 type Pt = { x: number; y: number };
 
-interface CompiledCarOp {
-  k: "bg" | "fill" | "s";
-  path: Path2D;
-  sw: number;
-}
-
 // Exact Atlify Hex Node master mark paths (from standards/assets/logos/atlify.svg, 64x64 viewBox)
 const HEX_INNER_D = "M41.5 26.5L32 21L22.5 26.5V37.5L32 43L41.5 37.5V26.5Z";
 const HEX_OUTER_D = "M41.5 37.5L47.5 41L53 37.8V20.2L32 8L11 20.2V43.8L32 56L45.5 48.2";
@@ -99,11 +92,6 @@ export function HeroVisualization() {
 
     const hexInner = new Path2D(HEX_INNER_D);
     const hexOuter = new Path2D(HEX_OUTER_D);
-    const compiledCar: CompiledCarOp[] = GNIST_CAR_OPS.map((op) => ({
-      k: op.k,
-      path: new Path2D(op.d),
-      sw: op.sw ?? 1.2,
-    }));
 
     const pointer = { x: 0, y: 0, active: false };
     const onMove = (e: PointerEvent) => {
@@ -137,7 +125,7 @@ export function HeroVisualization() {
 
         ctx.save();
         ctx.scale(dpr, dpr);
-        renderScene(ctx, rect.width, rect.height, t, pointer, p, hexInner, hexOuter, compiledCar);
+        renderScene(ctx, rect.width, rect.height, t, pointer, p, hexInner, hexOuter);
         ctx.restore();
       }
       rafId = requestAnimationFrame(draw);
@@ -213,39 +201,6 @@ function drawOfficialHexLogo(
   ctx.restore();
 }
 
-function drawGnistCar(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  targetWidth: number,
-  p: Palette,
-  ops: CompiledCarOp[],
-) {
-  const scale = targetWidth / GNIST_CAR_VIEW.w;
-  const targetHeight = GNIST_CAR_VIEW.h * scale;
-  ctx.save();
-  ctx.translate(cx - targetWidth * 0.5, cy - targetHeight * 0.5);
-  ctx.scale(scale, scale);
-
-  for (const op of ops) {
-    if (op.k === "bg") {
-      ctx.fillStyle = p.canvasBg;
-      ctx.fill(op.path, "evenodd");
-    } else if (op.k === "fill") {
-      ctx.fillStyle = p.ink;
-      ctx.fill(op.path, "evenodd");
-    } else {
-      ctx.strokeStyle = p.ink;
-      // Keep crisp hairline legibility when scaled down into the hero composition
-      ctx.lineWidth = Math.max(op.sw, 1.05 / scale);
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.stroke(op.path);
-    }
-  }
-  ctx.restore();
-}
-
 function renderScene(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -255,7 +210,6 @@ function renderScene(
   p: Palette,
   hexInner: Path2D,
   hexOuter: Path2D,
-  compiledCar: CompiledCarOp[],
 ) {
   // Transparent canvas so it floats seamlessly over the page background
   ctx.clearRect(0, 0, w, h);
@@ -725,30 +679,219 @@ function renderScene(
     ctx.fill();
   }
 
-  // --- 4. GNIST REAL MODEL 3 VECTOR ART (bottom-right) ---
+  // --- 4. GNIST MINIMALIST ISOMETRIC EV (bottom-right, matching hardware fidelity) ---
   {
-    const bleWave = (t * 0.42 + 0.5) % 1;
-    const carWidth = unit * 3.7;
-    const carPos = { x: carCenter.x + unit * 0.2, y: carCenter.y + unit * 0.1 };
+    const u0 = 1.05;
+    const v0 = 1.25;
+    const W = 0.96; // width along v
+    const z = 0.12 + fCar;
 
-    // Subtle pulsing BLE proximity ring beneath the Model 3
+    // Helper: project a 3D circle in the (u, z) wheel plane cleanly through iso()
+    const drawIsoWheel = (uc: number, vc: number, zc: number, r: number, innerR: number) => {
+      const ring = (rad: number) => {
+        const pts: Pt[] = [];
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * Math.PI * 2;
+          pts.push(iso(uc + Math.cos(a) * rad, vc, zc + Math.sin(a) * rad));
+        }
+        return pts;
+      };
+      drawPolygon(ctx, ring(r), p.canvasBg, p.ink, 1.25);
+      drawPolygon(ctx, ring(innerR), undefined, p.lineStrong, 0.95);
+    };
+
+    // Subtle pulsing BLE proximity ring on ground plane
+    const bleWave = (t * 0.4 + 0.45) % 1;
+    const groundCenter = iso(u0 + 1.08, v0 + W * 0.5, 0);
     ctx.save();
-    ctx.strokeStyle = `rgba(${p.accentRgb}, ${((1 - bleWave) * 0.32).toFixed(3)})`;
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = `rgba(${p.accentRgb}, ${((1 - bleWave) * 0.28).toFixed(3)})`;
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.ellipse(
-      carPos.x,
-      carPos.y + unit * 0.26,
-      unit * (1.2 + bleWave * 0.85),
-      unit * (0.58 + bleWave * 0.42),
-      -0.12,
+      groundCenter.x,
+      groundCenter.y,
+      unit * (1.1 + bleWave * 0.7),
+      unit * (0.55 + bleWave * 0.35),
+      0.22,
       0,
       Math.PI * 2,
     );
     ctx.stroke();
     ctx.restore();
 
-    drawGnistCar(ctx, carPos.x, carPos.y, carWidth, p, compiledCar);
+    // Soft ground shadow
+    drawPolygon(
+      ctx,
+      [
+        iso(u0 + 0.04, v0, 0),
+        iso(u0 + 2.16, v0, 0),
+        iso(u0 + 2.16, v0 + W, 0),
+        iso(u0 + 0.04, v0 + W, 0),
+      ],
+      `rgba(${p.inkRgb}, ${p.dark ? 0.1 : 0.05})`,
+    );
+
+    // Sleek low fastback profile (u from rear 0.0 -> nose 2.18, height z)
+    // Top beltline & greenhouse coordinates (matching exact 1.2px wireframe style)
+    const rearB = 0.0;
+    const trunkEnd = 0.34;
+    const roofRear = 0.68;
+    const roofFront = 1.24;
+    const hoodBase = 1.56;
+    const noseTop = 2.12;
+    const noseBot = 2.18;
+
+    const zFloor = z + 0.09;
+    const zBeltRear = z + 0.36;
+    const zBeltFront = z + 0.33;
+    const zNose = z + 0.21;
+    const zRoof = z + 0.62;
+
+    // 1. Far-side top surfaces first (clean painter's order)
+    // Rear deck lid
+    drawPolygon(
+      ctx,
+      [
+        iso(rearB + 0.04, v0 + 0.04, zBeltRear),
+        iso(trunkEnd, v0 + 0.04, zBeltRear + 0.01),
+        iso(trunkEnd, v0 + W - 0.04, zBeltRear + 0.01),
+        iso(rearB + 0.04, v0 + W - 0.04, zBeltRear),
+      ],
+      p.faceTop,
+      p.ink,
+      1.15,
+    );
+    // Sloped hood
+    drawPolygon(
+      ctx,
+      [
+        iso(hoodBase, v0 + 0.04, zBeltFront),
+        iso(noseTop, v0 + 0.08, zNose),
+        iso(noseTop, v0 + W - 0.08, zNose),
+        iso(hoodBase, v0 + W - 0.04, zBeltFront),
+      ],
+      p.faceTop,
+      p.ink,
+      1.2,
+    );
+    // Front fascia / nose face
+    drawPolygon(
+      ctx,
+      [
+        iso(noseTop, v0 + 0.08, zNose),
+        iso(noseBot, v0 + 0.1, zFloor + 0.02),
+        iso(noseBot, v0 + W - 0.1, zFloor + 0.02),
+        iso(noseTop, v0 + W - 0.08, zNose),
+      ],
+      p.faceRight,
+      p.ink,
+      1.2,
+    );
+
+    // 2. Sculpted near-side lower body flank
+    drawPolygon(
+      ctx,
+      [
+        iso(rearB + 0.04, v0 + W, zBeltRear),
+        iso(hoodBase, v0 + W, zBeltFront),
+        iso(noseTop, v0 + W - 0.04, zNose),
+        iso(noseBot, v0 + W - 0.06, zFloor + 0.01),
+        iso(rearB + 0.06, v0 + W, zFloor),
+        iso(rearB, v0 + W, zFloor + 0.12),
+      ],
+      p.faceLeft,
+      p.ink,
+      1.25,
+    );
+
+    // Subtle character crease line along door flank
+    const cr1 = iso(rearB + 0.16, v0 + W + 0.005, zBeltRear - 0.1);
+    const cr2 = iso(noseTop - 0.16, v0 + W + 0.005, zBeltFront - 0.1);
+    ctx.strokeStyle = p.lineSoft;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(cr1.x, cr1.y);
+    ctx.lineTo(cr2.x, cr2.y);
+    ctx.stroke();
+
+    // 3. Taut fastback greenhouse (rear glass + panoramic roof + windshield + side window)
+    const cabInset = 0.13;
+    // Rear fastback glass
+    drawPolygon(
+      ctx,
+      [
+        iso(trunkEnd, v0 + 0.08, zBeltRear + 0.01),
+        iso(roofRear, v0 + cabInset, zRoof),
+        iso(roofRear, v0 + W - cabInset, zRoof),
+        iso(trunkEnd, v0 + W - 0.08, zBeltRear + 0.01),
+      ],
+      p.screenFill,
+      p.ink,
+      1.15,
+    );
+    // Panoramic glass roof
+    drawPolygon(
+      ctx,
+      [
+        iso(roofRear, v0 + cabInset, zRoof),
+        iso(roofFront, v0 + cabInset, zRoof),
+        iso(roofFront, v0 + W - cabInset, zRoof),
+        iso(roofRear, v0 + W - cabInset, zRoof),
+      ],
+      p.faceTop,
+      p.ink,
+      1.2,
+    );
+    // Sloped front windshield
+    drawPolygon(
+      ctx,
+      [
+        iso(roofFront, v0 + cabInset, zRoof),
+        iso(hoodBase, v0 + 0.08, zBeltFront),
+        iso(hoodBase, v0 + W - 0.08, zBeltFront),
+        iso(roofFront, v0 + W - cabInset, zRoof),
+      ],
+      p.screenFill,
+      p.ink,
+      1.2,
+    );
+    // Near-side daylight opening (side windows)
+    drawPolygon(
+      ctx,
+      [
+        iso(trunkEnd + 0.04, v0 + W - 0.03, zBeltRear),
+        iso(roofRear, v0 + W - cabInset, zRoof),
+        iso(roofFront, v0 + W - cabInset, zRoof),
+        iso(hoodBase - 0.02, v0 + W - 0.03, zBeltFront),
+      ],
+      p.screenFill,
+      p.ink,
+      1.2,
+    );
+    // Clean B-pillar divider
+    const bp1 = iso(0.96, v0 + W - 0.04, zBeltFront + 0.01);
+    const bp2 = iso(0.96, v0 + W - cabInset, zRoof);
+    ctx.strokeStyle = p.lineStrong;
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.moveTo(bp1.x, bp1.y);
+    ctx.lineTo(bp2.x, bp2.y);
+    ctx.stroke();
+
+    // 4. Mathematically true 3D-projected isometric wheels (flush with lower flank)
+    drawIsoWheel(u0 + 0.44, v0 + W + 0.02, zFloor + 0.03, 0.17, 0.08);
+    drawIsoWheel(u0 + 1.68, v0 + W + 0.02, zFloor + 0.03, 0.17, 0.08);
+
+    // 5. Crisp minimalist headlight bar
+    const hl1 = iso(noseTop + 0.01, v0 + W - 0.28, zNose - 0.03);
+    const hl2 = iso(noseTop + 0.01, v0 + W - 0.09, zNose - 0.03);
+    ctx.strokeStyle = p.accent;
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(hl1.x, hl1.y);
+    ctx.lineTo(hl2.x, hl2.y);
+    ctx.stroke();
   }
 
   // ------------------------------------------------------------------
@@ -762,7 +905,7 @@ function renderScene(
     ["kompakt · e-ink", iso(-2.3, -2.55, 0.45), -20],
     ["desktop · gpui", iso(1.9, -1.05, 0), 15],
     ["heim · home node", iso(-1.6, 3.05, 0), 15],
-    ["gnist · ble key", { x: carCenter.x + unit * 0.25, y: carCenter.y + unit * 1.38 }, 0],
+    ["gnist · ble key", iso(2.05, 2.75, 0), 16],
   ];
   for (const [label, pt, dy] of tags) {
     const lx = Math.max(58, Math.min(w - 58, pt.x));
