@@ -339,7 +339,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     platforms: ["E-Ink Android"],
     license: "GPL-3.0",
     licenseNote:
-      "Hvisk is licensed under GPL-3.0 because it links Signal's official Rust libsignal and RingRTC libraries (AGPL-3.0). All other Atlify Labs repositories are Apache-2.0.",
+      "Hvisk is licensed under GPL-3.0 because it links Signal's official Rust libsignal and RingRTC libraries (AGPL-3.0). All other Atlify repositories are Apache-2.0.",
     status: "Active",
     latestRelease: { version: "v0.3.0" },
     repo: `https://github.com/${GITHUB_ORG}/hvisk`,

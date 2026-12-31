@@ -1,6 +1,6 @@
 # Atlify Web
 
-> Shared SolidJS component library (`@atlify/ui`), official website, live relay status page, and RFC-0003 release manifest router for Atlify Labs.
+> Shared SolidJS component library (`@atlify/ui`), official website, live relay status page, and RFC-0003 release manifest router for Atlify.
 
 [atlify.com](https://atlify.com) · [Relay Status](https://atlify.com/status) · [Web Standard](https://github.com/atlifylabs/standards/blob/main/design/WEB.md) · `Apache-2.0`
 

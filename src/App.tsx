@@ -106,7 +106,7 @@ export default function App() {
             class="flex items-center gap-2.5"
           >
             <LogoMark kind="atlify" class="h-6 w-6" />
-            <span class="text-sm font-semibold tracking-tight">Atlify Labs</span>
+            <span class="text-sm font-semibold tracking-tight">Atlify</span>
           </a>
 
           <nav class="hidden items-center gap-6 text-sm text-[var(--fg-secondary)] sm:flex">
@@ -431,7 +431,7 @@ export default function App() {
         <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-[var(--fg-muted)] sm:flex-row sm:items-center">
           <div class="flex items-center gap-2">
             <LogoMark kind="atlify" class="h-4 w-4 text-[var(--fg-primary)]" />
-            <span>Atlify Labs · Open source under Apache-2.0 · Zero telemetry</span>
+            <span>Atlify · Open source under Apache-2.0 · Zero telemetry</span>
           </div>
           <div class="flex items-center gap-5 font-mono">
             <a

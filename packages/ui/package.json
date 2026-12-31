@@ -1,7 +1,7 @@
 {
   "name": "@atlify/ui",
   "version": "0.1.0",
-  "description": "Shared SolidJS + Tailwind CSS v4 design system and UI components for Atlify Labs",
+  "description": "Shared SolidJS + Tailwind CSS v4 design system and UI components for Atlify",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
