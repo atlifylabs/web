@@ -731,15 +731,15 @@ function renderScene(
       `rgba(${p.inkRgb}, ${p.dark ? 0.1 : 0.05})`,
     );
 
-    // Sleek low fastback profile (u from rear 0.0 -> nose 2.18, height z)
+    // Sleek low fastback profile (u from rear u0 -> nose u0 + 2.18, height z)
     // Top beltline & greenhouse coordinates (matching exact 1.2px wireframe style)
-    const rearB = 0.0;
-    const trunkEnd = 0.34;
-    const roofRear = 0.68;
-    const roofFront = 1.24;
-    const hoodBase = 1.56;
-    const noseTop = 2.12;
-    const noseBot = 2.18;
+    const rearB = u0;
+    const trunkEnd = u0 + 0.34;
+    const roofRear = u0 + 0.68;
+    const roofFront = u0 + 1.24;
+    const hoodBase = u0 + 1.56;
+    const noseTop = u0 + 2.12;
+    const noseBot = u0 + 2.18;
 
     const zFloor = z + 0.09;
     const zBeltRear = z + 0.36;
@@ -869,8 +869,8 @@ function renderScene(
       1.2,
     );
     // Clean B-pillar divider
-    const bp1 = iso(0.96, v0 + W - 0.04, zBeltFront + 0.01);
-    const bp2 = iso(0.96, v0 + W - cabInset, zRoof);
+    const bp1 = iso(u0 + 0.96, v0 + W - 0.04, zBeltFront + 0.01);
+    const bp2 = iso(u0 + 0.96, v0 + W - cabInset, zRoof);
     ctx.strokeStyle = p.lineStrong;
     ctx.lineWidth = 1.0;
     ctx.beginPath();
