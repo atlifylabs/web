@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Hvisk ("whisper") — minimalist dotted-seal encrypted message mark -->
+  <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
+  <circle cx="32" cy="31" r="14" stroke="currentColor" stroke-width="3.2" stroke-dasharray="6 4"/>
+  <path d="M26 31C28 28 30 34 32 31C34 28 36 34 38 31" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

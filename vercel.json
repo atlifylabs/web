@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/:app/:file",
+      "has": [{ "type": "host", "value": "releases.atlify.com" }],
+      "destination": "/api/releases/:app/:file"
+    },
+    {
+      "source": "/:app",
+      "has": [{ "type": "host", "value": "releases.atlify.com" }],
+      "destination": "/api/releases/:app"
+    }
+  ]
+}
