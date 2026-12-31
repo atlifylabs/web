@@ -735,7 +735,7 @@ function renderScene(
   ctx.textBaseline = "middle";
 
   const tags: [string, Pt, number][] = [
-    ["kompakt · e-ink", iso(-2.3, -0.35, 0), 16],
+    ["kompakt · e-ink", iso(-2.3, -2.55, 0.45), -20],
     ["desktop · gpui", iso(1.9, -1.05, 0), 15],
     ["heim · home node", iso(-1.6, 3.05, 0), 15],
     ["gnist · ble key", { x: carCenter.x + unit * 0.25, y: carCenter.y + unit * 1.38 }, 0],
