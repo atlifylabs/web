@@ -9,6 +9,7 @@ import {
   onCleanup,
 } from "solid-js";
 import { AppPage } from "./components/AppPage";
+import { HeroVisualization } from "./components/HeroVisualization";
 import { StatusPage } from "./components/StatusPage";
 import {
   FUTURE_PRODUCTS,
@@ -179,48 +180,56 @@ export default function App() {
         fallback={
           <main class="mx-auto max-w-5xl px-6">
             {/* Hero */}
-            <section class="border-b border-[var(--border-hairline)] py-20 sm:py-28">
-              <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs text-[var(--fg-secondary)]">
-                <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
-                <span>iroh 1.7 p2p · pure rust · zero accounts · zero telemetry</span>
-              </div>
+            <section class="border-b border-[var(--border-hairline)] py-16 sm:py-24">
+              <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+                <div class="lg:col-span-6">
+                  <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs text-[var(--fg-secondary)]">
+                    <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
+                    <span>iroh 1.7 p2p · pure rust · zero accounts</span>
+                  </div>
 
-              <h1 class="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
-                The interconnected OS for humans.
-              </h1>
+                  <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+                    The interconnected OS for humans.
+                  </h1>
 
-              <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--fg-secondary)] sm:text-lg">
-                Calm, open-source software written in Rust for E-Ink phones, fast native desktops,
-                mobile devices, and your own always-on home node. Pair once by QR code so your
-                messages, audio queues, boards, and keys stay in sync directly over encrypted QUIC.
-              </p>
+                  <p class="mt-5 max-w-xl text-base leading-relaxed text-[var(--fg-secondary)]">
+                    Calm, open-source software written in Rust for E-Ink phones, fast native desktops,
+                    mobile devices, and your own always-on home node. Pair once by QR code so your
+                    messages, audio queues, boards, and keys stay in sync directly over encrypted QUIC.
+                  </p>
 
-              <div class="mt-8 flex flex-wrap items-center gap-3">
-                <a
-                  href="#apps"
-                  class="inline-flex h-10 items-center rounded-md bg-[var(--fg-primary)] px-4 text-sm font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
-                >
-                  Explore the apps
-                </a>
-                <a
-                  href={`https://github.com/${GITHUB_ORG}/standards`}
-                  target="_blank"
-                  rel="noreferrer"
-                  class="inline-flex h-10 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
-                >
-                  Design standards &amp; RFCs
-                </a>
-                <a
-                  href="/status"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate("/status");
-                  }}
-                  class="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border-hairline)] px-4 font-mono text-xs text-[var(--fg-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
-                >
-                  <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
-                  <span>atlify.com/status</span>
-                </a>
+                  <div class="mt-8 flex flex-wrap items-center gap-3">
+                    <a
+                      href="#apps"
+                      class="inline-flex h-10 cursor-pointer items-center rounded-md bg-[var(--fg-primary)] px-4 text-sm font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
+                    >
+                      Explore the apps
+                    </a>
+                    <a
+                      href={`https://github.com/${GITHUB_ORG}/standards`}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="inline-flex h-10 cursor-pointer items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
+                    >
+                      Standards &amp; RFCs
+                    </a>
+                    <a
+                      href="/status"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate("/status");
+                      }}
+                      class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-[var(--border-hairline)] px-4 font-mono text-xs text-[var(--fg-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
+                    >
+                      <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
+                      <span>Status</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-6">
+                  <HeroVisualization />
+                </div>
               </div>
 
               {/* Principles strip */}
