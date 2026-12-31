@@ -44,19 +44,19 @@ function ThemedDesktopShowcase(props: {
         <button
           type="button"
           onClick={() => props.onZoom(activeShot())}
-          class="group relative block w-full overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-strong)]"
+          class="group relative block w-full overflow-hidden rounded-xl bg-[var(--bg-canvas)] text-left ring-1 ring-black/8 shadow-[0_10px_34px_rgba(0,0,0,0.06)] transition-shadow hover:shadow-[0_14px_40px_rgba(0,0,0,0.1)] dark:ring-white/10 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]"
         >
           <img
             src={props.pair.light.src}
             alt={props.pair.light.alt}
-            class={`block h-auto w-full transition-opacity duration-300 ${
+            class={`block h-auto w-full scale-[1.003] transition-opacity duration-300 ${
               isDark() ? "opacity-0" : "opacity-100"
             }`}
           />
           <img
             src={props.pair.dark.src}
             alt={props.pair.dark.alt}
-            class={`absolute inset-0 block h-auto w-full transition-opacity duration-300 ${
+            class={`absolute inset-0 block h-auto w-full scale-[1.003] transition-opacity duration-300 ${
               isDark() ? "opacity-100" : "opacity-0"
             }`}
           />
@@ -222,12 +222,12 @@ export function AppPage(props: AppPageProps) {
         <Show when={!isSplitPhoneHero() && props.product.heroMedia}>
           {(media) => (
             <figure class="mt-12">
-              <div class="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2 sm:p-3">
+              <div class="overflow-hidden rounded-xl ring-1 ring-black/8 shadow-[0_12px_40px_rgba(0,0,0,0.08)] dark:ring-white/10 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
                 <img
                   src={media().src}
                   alt={media().alt}
                   loading="eager"
-                  class="block w-full rounded-lg border border-[var(--border-hairline)]"
+                  class="block w-full"
                 />
               </div>
               <figcaption class="mt-3 text-center font-mono text-xs text-[var(--fg-muted)]">
@@ -253,13 +253,13 @@ export function AppPage(props: AppPageProps) {
                   <button
                     type="button"
                     onClick={() => setLightbox(spot.shot)}
-                    class="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--border-strong)]"
+                    class="overflow-hidden rounded-xl ring-1 ring-black/8 shadow-[0_8px_28px_rgba(0,0,0,0.06)] transition-shadow hover:shadow-[0_12px_36px_rgba(0,0,0,0.1)] dark:ring-white/10 dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
                   >
                     <img
                       src={resolveSrc(spot.shot)}
                       alt={spot.shot.alt}
                       loading="lazy"
-                      class="block h-auto w-full"
+                      class="block h-auto w-full scale-[1.003]"
                     />
                   </button>
                   <h3 class="mt-4 text-base font-semibold tracking-tight">{spot.title}</h3>

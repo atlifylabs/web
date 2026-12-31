@@ -115,11 +115,11 @@ export function DeviceFrame(props: {
     <button
       type="button"
       onClick={props.onClick}
-      class={`group block overflow-hidden rounded-[22px] border border-zinc-800/80 bg-zinc-900 p-2.5 shadow-sm transition-transform duration-150 hover:-translate-y-0.5 dark:border-zinc-700/80 dark:bg-zinc-900 ${
+      class={`group block overflow-hidden rounded-[22px] border border-zinc-200/90 bg-white p-2 shadow-[0_8px_28px_rgba(0,0,0,0.06)] transition-all duration-150 hover:-translate-y-0.5 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] dark:hover:border-zinc-700 ${
         props.class ?? ""
       }`}
     >
-      <div class="overflow-hidden rounded-[13px] border border-black/15 bg-white">
+      <div class="overflow-hidden rounded-[14px] ring-1 ring-zinc-200/80 dark:ring-white/10">
         <img
           src={props.src}
           alt={props.alt}
