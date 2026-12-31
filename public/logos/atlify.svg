@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <!-- Atlify Labs Master Mark: Geometric @ (monochrome, E-Ink & Retina native) -->
-  <circle cx="31" cy="32" r="9.5" stroke="currentColor" stroke-width="5"/>
-  <path d="M40.5 22.5V34.2C40.5 38.6 43.5 41.2 47.25 41.2C51.2 41.2 54 37.8 54 32C54 19.85 44.15 10 32 10C19.85 10 10 19.85 10 32C10 44.15 19.85 54 32 54C36.9 54 41.4 52.4 45 49.7" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Atlify Labs Master Mark: Hex Node (isometric hexagonal @ mesh, monochrome E-Ink & Retina native) -->
+  <path d="M41.5 26.5L32 21L22.5 26.5V37.5L32 43L41.5 37.5V26.5Z" stroke="currentColor" stroke-width="4.6" stroke-linejoin="round"/>
+  <path d="M41.5 37.5L47.5 41L53 37.8V20.2L32 8L11 20.2V43.8L32 56L45.5 48.2" stroke="currentColor" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="3.4" fill="currentColor"/>
 </svg>
