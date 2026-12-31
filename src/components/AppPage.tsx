@@ -1,5 +1,5 @@
 import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
-import type { Product, ScreenshotItem } from "../lib/catalog";
+import { GITHUB_ORG, type Product, type ScreenshotItem } from "../lib/catalog";
 import { LogoMark } from "./LogoMark";
 
 interface AppPageProps {
@@ -7,8 +7,13 @@ interface AppPageProps {
   onNavigate: (path: string) => void;
 }
 
+type PairMode = "split" | "light" | "dark";
+type BackdropMode = "light" | "dark";
+
 export function AppPage(props: AppPageProps) {
   const [lightbox, setLightbox] = createSignal<ScreenshotItem | null>(null);
+  const [pairMode, setPairMode] = createSignal<PairMode>("split");
+  const [einkBackdrop, setEinkBackdrop] = createSignal<BackdropMode>("light");
 
   createEffect(() => {
     const active = lightbox();
@@ -48,6 +53,9 @@ export function AppPage(props: AppPageProps) {
                   /{props.product.meaning}/
                 </span>
                 <span class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs text-[var(--fg-secondary)]">
+                  {props.product.wave} · {props.product.status}
+                </span>
+                <span class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-xs text-[var(--fg-secondary)]">
                   {props.product.license}
                 </span>
               </div>
@@ -58,22 +66,44 @@ export function AppPage(props: AppPageProps) {
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            <a
-              href={props.product.releasesUrl}
-              target="_blank"
-              rel="noreferrer"
-              class="inline-flex h-9 items-center rounded-md bg-[var(--fg-primary)] px-4 text-xs font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
+            <Show
+              when={props.product.repo}
+              fallback={
+                <a
+                  href={`https://github.com/${GITHUB_ORG}/standards/blob/main/ROADMAP.md`}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="inline-flex h-9 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
+                >
+                  View in ROADMAP.md ↗
+                </a>
+              }
             >
-              Latest release ↗
-            </a>
-            <a
-              href={props.product.repo}
-              target="_blank"
-              rel="noreferrer"
-              class="inline-flex h-9 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
-            >
-              Source on GitHub ↗
-            </a>
+              {(repoUrl) => (
+                <>
+                  <Show when={props.product.releasesUrl}>
+                    {(relUrl) => (
+                      <a
+                        href={relUrl()}
+                        target="_blank"
+                        rel="noreferrer"
+                        class="inline-flex h-9 items-center rounded-md bg-[var(--fg-primary)] px-4 text-xs font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
+                      >
+                        Latest release ↗
+                      </a>
+                    )}
+                  </Show>
+                  <a
+                    href={repoUrl()}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="inline-flex h-9 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
+                  >
+                    Source on GitHub ↗
+                  </a>
+                </>
+              )}
+            </Show>
           </div>
         </div>
 
@@ -113,6 +143,99 @@ export function AppPage(props: AppPageProps) {
         </Show>
       </section>
 
+      {/* Paired Light vs Dark Desktop Showcase */}
+      <Show when={props.product.pairedShowcase}>
+        {(pair) => (
+          <section class="border-b border-[var(--border-hairline)] py-14 sm:py-16">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+                  Light vs Dark
+                </div>
+                <h2 class="mt-1 text-xl font-semibold tracking-tight">{pair().title}</h2>
+                <Show when={pair().subtitle}>
+                  {(sub) => <p class="mt-1 text-xs text-[var(--fg-muted)]">{sub()}</p>}
+                </Show>
+              </div>
+
+              <div
+                role="group"
+                aria-label="Screenshot theme view"
+                class="inline-flex items-center self-start rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5 font-mono text-xs"
+              >
+                {(
+                  [
+                    ["split", "Light vs Dark"],
+                    ["light", "Light"],
+                    ["dark", "Dark"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    type="button"
+                    onClick={() => setPairMode(value)}
+                    class={`rounded px-2.5 py-1 transition-colors ${
+                      pairMode() === value
+                        ? "bg-[var(--bg-canvas)] font-medium text-[var(--fg-primary)] shadow-xs"
+                        : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div
+              class={
+                pairMode() === "split"
+                  ? "mt-6 grid grid-cols-1 gap-4 md:grid-cols-2"
+                  : "mt-6 grid grid-cols-1"
+              }
+            >
+              <Show when={pairMode() === "split" || pairMode() === "light"}>
+                <button
+                  type="button"
+                  onClick={() => setLightbox(pair().light)}
+                  class="group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 text-left transition-colors hover:border-zinc-400"
+                >
+                  <div class="p-3">
+                    <img
+                      src={pair().light.src}
+                      alt={pair().light.alt}
+                      class="h-auto w-full rounded border border-zinc-200"
+                    />
+                  </div>
+                  <div class="flex items-center justify-between border-t border-zinc-200 bg-white px-3.5 py-2 font-mono text-[11px] text-zinc-700">
+                    <span>{pair().light.label}</span>
+                    <span class="text-zinc-400 group-hover:text-zinc-700">Zoom</span>
+                  </div>
+                </button>
+              </Show>
+
+              <Show when={pairMode() === "split" || pairMode() === "dark"}>
+                <button
+                  type="button"
+                  onClick={() => setLightbox(pair().dark)}
+                  class="group flex flex-col overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 text-left transition-colors hover:border-zinc-600"
+                >
+                  <div class="p-3">
+                    <img
+                      src={pair().dark.src}
+                      alt={pair().dark.alt}
+                      class="h-auto w-full rounded border border-zinc-800"
+                    />
+                  </div>
+                  <div class="flex items-center justify-between border-t border-zinc-800 bg-zinc-900 px-3.5 py-2 font-mono text-[11px] text-zinc-200">
+                    <span>{pair().dark.label}</span>
+                    <span class="text-zinc-500 group-hover:text-zinc-200">Zoom</span>
+                  </div>
+                </button>
+              </Show>
+            </div>
+          </section>
+        )}
+      </Show>
+
       {/* Screenshot Galleries */}
       <Show when={props.product.screenshotGroups && props.product.screenshotGroups.length > 0}>
         <section class="border-b border-[var(--border-hairline)] py-14 sm:py-16">
@@ -120,7 +243,7 @@ export function AppPage(props: AppPageProps) {
             <For each={props.product.screenshotGroups}>
               {(group) => (
                 <div>
-                  <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-end">
+                  <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                     <div>
                       <h2 class="text-xl font-semibold tracking-tight">{group.title}</h2>
                       <Show when={group.subtitle}>
@@ -129,9 +252,40 @@ export function AppPage(props: AppPageProps) {
                         )}
                       </Show>
                     </div>
-                    <span class="font-mono text-[11px] text-[var(--fg-muted)]">
-                      Click any screenshot to zoom
-                    </span>
+
+                    <Show
+                      when={group.eink}
+                      fallback={
+                        <span class="font-mono text-[11px] text-[var(--fg-muted)]">
+                          Click any screenshot to zoom
+                        </span>
+                      }
+                    >
+                      <div class="inline-flex items-center self-start rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5 font-mono text-[11px]">
+                        <button
+                          type="button"
+                          onClick={() => setEinkBackdrop("light")}
+                          class={`rounded px-2.5 py-1 transition-colors ${
+                            einkBackdrop() === "light"
+                              ? "bg-[var(--bg-canvas)] font-medium text-[var(--fg-primary)]"
+                              : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
+                          }`}
+                        >
+                          Light frame
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEinkBackdrop("dark")}
+                          class={`rounded px-2.5 py-1 transition-colors ${
+                            einkBackdrop() === "dark"
+                              ? "bg-[var(--bg-canvas)] font-medium text-[var(--fg-primary)]"
+                              : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
+                          }`}
+                        >
+                          Dark frame
+                        </button>
+                      </div>
+                    </Show>
                   </div>
 
                   <div
@@ -146,9 +300,23 @@ export function AppPage(props: AppPageProps) {
                         <button
                           type="button"
                           onClick={() => setLightbox(shot)}
-                          class="group flex flex-col overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left transition-colors hover:border-[var(--border-strong)]"
+                          class={`group flex flex-col overflow-hidden rounded-lg border text-left transition-colors ${
+                            group.eink
+                              ? einkBackdrop() === "dark"
+                                ? "border-zinc-800 bg-zinc-950 hover:border-zinc-600"
+                                : "border-zinc-200 bg-zinc-50 hover:border-zinc-400"
+                              : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
+                          }`}
                         >
-                          <div class="flex flex-1 items-center justify-center bg-[var(--bg-canvas)] p-2">
+                          <div
+                            class={`flex flex-1 items-center justify-center p-2.5 ${
+                              group.eink
+                                ? einkBackdrop() === "dark"
+                                  ? "bg-zinc-950"
+                                  : "bg-white"
+                                : "bg-[var(--bg-canvas)]"
+                            }`}
+                          >
                             <img
                               src={shot.src}
                               alt={shot.alt}
@@ -156,7 +324,15 @@ export function AppPage(props: AppPageProps) {
                               class="h-auto w-full rounded-sm object-contain"
                             />
                           </div>
-                          <div class="border-t border-[var(--border-hairline)] px-3 py-2 font-mono text-[11px] text-[var(--fg-secondary)] group-hover:text-[var(--fg-primary)]">
+                          <div
+                            class={`border-t px-3 py-2 font-mono text-[11px] ${
+                              group.eink
+                                ? einkBackdrop() === "dark"
+                                  ? "border-zinc-800 bg-zinc-900 text-zinc-200"
+                                  : "border-zinc-200 bg-zinc-50 text-zinc-700"
+                                : "border-[var(--border-hairline)] text-[var(--fg-secondary)] group-hover:text-[var(--fg-primary)]"
+                            }`}
+                          >
                             {shot.label}
                           </div>
                         </button>
@@ -193,27 +369,68 @@ export function AppPage(props: AppPageProps) {
         </div>
 
         <div class="md:col-span-5">
-          <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-            Developers
-          </div>
-          <h2 class="mt-1 text-xl font-semibold tracking-tight">
-            {props.product.quickstartTitle}
-          </h2>
-          <pre class="mt-4 overflow-x-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 font-mono text-xs leading-relaxed text-[var(--fg-primary)]">
-            <code>{props.product.quickstartCode}</code>
-          </pre>
-          <p class="mt-3 text-xs text-[var(--fg-muted)]">
-            Full architecture, protocol notes, and build instructions live in the{" "}
-            <a
-              href={props.product.repo}
-              target="_blank"
-              rel="noreferrer"
-              class="underline hover:text-[var(--fg-primary)]"
-            >
-              GitHub README
-            </a>
-            .
-          </p>
+          <Show
+            when={props.product.quickstartCode}
+            fallback={
+              <div>
+                <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+                  Roadmap Status
+                </div>
+                <h2 class="mt-1 text-xl font-semibold tracking-tight">
+                  {props.product.wave} ({props.product.status})
+                </h2>
+                <div class="mt-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--fg-secondary)]">
+                  <p>
+                    {props.product.name} is scheduled for {props.product.wave} and will share the
+                    same Rust SDK (`atlifylabs/sdk`), Android library (`atlifylabs/android`), and
+                    optional Heim home-node replication.
+                  </p>
+                  <p class="mt-3">
+                    Follow progress in{" "}
+                    <a
+                      href={`https://github.com/${GITHUB_ORG}/standards/blob/main/ROADMAP.md`}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="underline hover:text-[var(--fg-primary)]"
+                    >
+                      atlifylabs/standards/ROADMAP.md
+                    </a>
+                    .
+                  </p>
+                </div>
+              </div>
+            }
+          >
+            {(code) => (
+              <div>
+                <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+                  Developers
+                </div>
+                <h2 class="mt-1 text-xl font-semibold tracking-tight">
+                  {props.product.quickstartTitle}
+                </h2>
+                <pre class="mt-4 overflow-x-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 font-mono text-xs leading-relaxed text-[var(--fg-primary)]">
+                  <code>{code()}</code>
+                </pre>
+                <Show when={props.product.repo}>
+                  {(repoUrl) => (
+                    <p class="mt-3 text-xs text-[var(--fg-muted)]">
+                      Full architecture, protocol notes, and build instructions live in the{" "}
+                      <a
+                        href={repoUrl()}
+                        target="_blank"
+                        rel="noreferrer"
+                        class="underline hover:text-[var(--fg-primary)]"
+                      >
+                        GitHub README
+                      </a>
+                      .
+                    </p>
+                  )}
+                </Show>
+              </div>
+            )}
+          </Show>
         </div>
       </section>
 

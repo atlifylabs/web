@@ -3,7 +3,19 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "status.atlify.com" }],
+      "destination": "https://atlify.com/status",
+      "permanent": true
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/api/badge.svg",
+      "destination": "/api/badge"
+    },
     {
       "source": "/:app/:file",
       "has": [{ "type": "host", "value": "releases.atlify.com" }],
@@ -15,7 +27,7 @@
       "destination": "/api/releases/:app"
     },
     {
-      "source": "/(skriv|tavle|lytt|heim|gnist|hvisk)",
+      "source": "/(status|skriv|tavle|lytt|heim|gnist|hvisk|kilde|ark|hvelv|brev|tid|folk|glimt|bil)",
       "destination": "/index.html"
     }
   ]

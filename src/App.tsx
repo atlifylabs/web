@@ -1,12 +1,21 @@
-import { For, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import {
+  For,
+  Match,
+  Switch,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from "solid-js";
 import { AppPage } from "./components/AppPage";
 import { LogoMark } from "./components/LogoMark";
+import { StatusPage } from "./components/StatusPage";
 import { ThemeToggle } from "./components/ThemeToggle";
 import {
+  FUTURE_PRODUCTS,
   GITHUB_ORG,
   PLATFORM_REPOS,
   PRODUCT_BY_SLUG,
-  ROADMAP_FUTURE,
   WAVE_1_PRODUCTS,
   type ProductSlug,
 } from "./lib/catalog";
@@ -55,12 +64,18 @@ export default function App() {
     onCleanup(() => window.removeEventListener("popstate", onPop));
   });
 
+  const isStatusPage = createMemo(() => pathname() === "/status");
+
   const activeProduct = createMemo(() => {
     const slug = pathname().slice(1) as ProductSlug;
     return slug in PRODUCT_BY_SLUG ? PRODUCT_BY_SLUG[slug] : null;
   });
 
   createEffect(() => {
+    if (isStatusPage()) {
+      document.title = "Relay Status | Atlify Labs";
+      return;
+    }
     const product = activeProduct();
     document.title = product
       ? `${product.name} | Atlify Labs`
@@ -119,13 +134,17 @@ export default function App() {
               Roadmap
             </a>
             <a
-              href="https://status.atlify.com"
-              target="_blank"
-              rel="noreferrer"
-              class="inline-flex items-center gap-1.5 hover:text-[var(--fg-primary)]"
+              href="/status"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/status");
+              }}
+              class={`inline-flex items-center gap-1.5 hover:text-[var(--fg-primary)] ${
+                isStatusPage() ? "font-medium text-[var(--fg-primary)]" : ""
+              }`}
             >
               <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
-              <span>Relays</span>
+              <span>Status</span>
             </a>
           </nav>
 
@@ -143,8 +162,7 @@ export default function App() {
         </div>
       </header>
 
-      <Show
-        when={activeProduct()}
+      <Switch
         fallback={
           <main class="mx-auto max-w-5xl px-6">
             {/* Hero */}
@@ -180,13 +198,15 @@ export default function App() {
                   Design standards &amp; RFCs
                 </a>
                 <a
-                  href="https://status.atlify.com"
-                  target="_blank"
-                  rel="noreferrer"
+                  href="/status"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate("/status");
+                  }}
                   class="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border-hairline)] px-4 font-mono text-xs text-[var(--fg-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
                 >
-                  <span>status.atlify.com</span>
-                  <span aria-hidden="true">↗</span>
+                  <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
+                  <span>atlify.com/status</span>
                 </a>
               </div>
 
@@ -257,7 +277,9 @@ export default function App() {
                       <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 font-mono text-[11px] text-[var(--fg-muted)]">
                         <span>{p.platforms.join(" · ")}</span>
                         <span class="text-[var(--fg-secondary)] group-hover:text-[var(--fg-primary)]">
-                          {p.screenshotGroups ? "Screenshots & details →" : "Details →"}
+                          {p.screenshotGroups || p.pairedShowcase
+                            ? "Screenshots & details →"
+                            : "Details →"}
                         </span>
                       </div>
                     </a>
@@ -336,14 +358,27 @@ export default function App() {
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-[var(--border-hairline)]">
-                    <For each={ROADMAP_FUTURE}>
+                    <For each={FUTURE_PRODUCTS}>
                       {(row) => (
-                        <tr class="hover:bg-[var(--bg-surface)]/60">
+                        <tr
+                          onClick={() => navigate(`/${row.slug}`)}
+                          class="cursor-pointer hover:bg-[var(--bg-surface)]/60"
+                        >
                           <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-[var(--fg-muted)]">
                             {row.wave}
                           </td>
                           <td class="whitespace-nowrap px-4 py-3 font-mono text-sm font-medium">
-                            {row.slug}{" "}
+                            <a
+                              href={`/${row.slug}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                navigate(`/${row.slug}`);
+                              }}
+                              class="hover:underline"
+                            >
+                              {row.slug}
+                            </a>{" "}
                             <span class="text-xs font-normal text-[var(--fg-muted)]">
                               /{row.meaning}/
                             </span>
@@ -351,7 +386,9 @@ export default function App() {
                           <td class="whitespace-nowrap px-4 py-3 text-xs text-[var(--fg-secondary)]">
                             {row.replaces}
                           </td>
-                          <td class="px-4 py-3 text-sm text-[var(--fg-secondary)]">{row.summary}</td>
+                          <td class="px-4 py-3 text-sm text-[var(--fg-secondary)]">
+                            {row.tagline}
+                          </td>
                         </tr>
                       )}
                     </For>
@@ -362,8 +399,13 @@ export default function App() {
           </main>
         }
       >
-        {(product) => <AppPage product={product()} onNavigate={navigate} />}
-      </Show>
+        <Match when={isStatusPage()}>
+          <StatusPage />
+        </Match>
+        <Match when={activeProduct()}>
+          {(product) => <AppPage product={product()} onNavigate={navigate} />}
+        </Match>
+      </Switch>
 
       {/* Footer */}
       <footer class="border-t border-[var(--border-hairline)] bg-[var(--bg-sidebar)]">
@@ -374,20 +416,22 @@ export default function App() {
           </div>
           <div class="flex items-center gap-5 font-mono">
             <a
+              href="/status"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/status");
+              }}
+              class="hover:text-[var(--fg-primary)]"
+            >
+              atlify.com/status
+            </a>
+            <a
               href={`https://github.com/${GITHUB_ORG}`}
               target="_blank"
               rel="noreferrer"
               class="hover:text-[var(--fg-primary)]"
             >
               github.com/atlifylabs
-            </a>
-            <a
-              href="https://status.atlify.com"
-              target="_blank"
-              rel="noreferrer"
-              class="hover:text-[var(--fg-primary)]"
-            >
-              status.atlify.com
             </a>
           </div>
         </div>

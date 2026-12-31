@@ -1,45 +1,51 @@
 export const GITHUB_ORG = "atlifylabs";
 
-export type MarkKind =
-  | "atlify"
-  | "skriv"
-  | "tavle"
-  | "lytt"
-  | "heim"
-  | "gnist"
-  | "hvisk";
-
-export type ProductSlug = Exclude<MarkKind, "atlify">;
+export type Wave1Slug = "skriv" | "tavle" | "lytt" | "heim" | "gnist" | "hvisk";
+export type FutureSlug = "kilde" | "ark" | "hvelv" | "brev" | "tid" | "folk" | "glimt" | "bil";
+export type ProductSlug = Wave1Slug | FutureSlug;
+export type MarkKind = "atlify" | ProductSlug;
 
 export interface ScreenshotItem {
   src: string;
   label: string;
   alt: string;
+  theme?: "light" | "dark" | "eink";
+}
+
+export interface PairedThemeScreenshot {
+  title: string;
+  subtitle?: string;
+  light: ScreenshotItem;
+  dark: ScreenshotItem;
 }
 
 export interface ScreenshotGroup {
   title: string;
   subtitle?: string;
   layout: "wide" | "phone";
+  eink?: boolean;
   items: ScreenshotItem[];
 }
 
 export interface Product {
   slug: ProductSlug;
+  wave: "Wave 1" | "Wave 2" | "Wave 3" | "Wave 4";
   name: string;
   meaning: string;
   category: string;
+  replaces?: string;
   tagline: string;
   summary: string;
   platforms: string[];
   license: "Apache-2.0" | "GPL-3.0";
   licenseNote?: string;
   status: string;
-  repo: string;
-  releasesUrl: string;
+  repo?: string;
+  releasesUrl?: string;
   highlights: string[];
-  quickstartTitle: string;
-  quickstartCode: string;
+  quickstartTitle?: string;
+  quickstartCode?: string;
+  pairedShowcase?: PairedThemeScreenshot;
   heroMedia?: {
     src: string;
     caption: string;
@@ -55,6 +61,7 @@ const rawAsset = (repo: string, path: string) =>
 export const WAVE_1_PRODUCTS: Product[] = [
   {
     slug: "skriv",
+    wave: "Wave 1",
     name: "Skriv",
     meaning: "write",
     category: "SMS, MMS & Desktop Sync",
@@ -69,7 +76,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     releasesUrl: `https://github.com/${GITHUB_ORG}/skriv/releases/latest`,
     highlights: [
       "High-contrast E-Ink Android app built with Mudita Mindful Design and zero animations.",
-      "Native GPUI desktop app for Windows, macOS, and Linux with Ctrl+K global search and keyboard navigation.",
+      "Native GPUI desktop app for Windows, macOS, and Linux with Light and Dark modes, Ctrl+K global search, and keyboard navigation.",
       "Live Loro CRDT draft sync across phone and desktop so you can start a reply on one screen and send from the other.",
       "Full MMS photos, videos, voice notes, files, and cross-platform reaction chips.",
       "No accounts and no cloud message storage. Standard SMS and MMS continue to travel over your carrier.",
@@ -82,63 +89,78 @@ export const WAVE_1_PRODUCTS: Product[] = [
       alt: "Live Loro CRDT draft sync between Skriv Desktop and Mudita Kompakt",
       kind: "wide",
     },
+    pairedShowcase: {
+      title: "Desktop Light vs Dark mode",
+      subtitle:
+        "Switch between Light, Dark, or Side-by-Side view. Native GPUI adapts to System, Light, or Dark appearance.",
+      light: {
+        src: rawAsset("skriv", "docs/screenshots/desktop-light.png"),
+        label: "Desktop Light mode",
+        alt: "Skriv Desktop light mode",
+        theme: "light",
+      },
+      dark: {
+        src: rawAsset("skriv", "docs/screenshots/desktop-dark.png"),
+        label: "Desktop Dark mode",
+        alt: "Skriv Desktop dark mode",
+        theme: "dark",
+      },
+    },
     screenshotGroups: [
       {
-        title: "Desktop (Windows, macOS, Linux)",
-        subtitle: "Native GPUI interface with Dark, Light, and System themes.",
+        title: "Desktop Workflows (Dark mode)",
+        subtitle: "Keyboard-first search (Ctrl+K) and direct P2P sync settings.",
         layout: "wide",
         items: [
-          {
-            src: rawAsset("skriv", "docs/screenshots/desktop-dark.png"),
-            label: "Dark mode",
-            alt: "Skriv Desktop dark mode",
-          },
-          {
-            src: rawAsset("skriv", "docs/screenshots/desktop-light.png"),
-            label: "Light mode (Group MMS)",
-            alt: "Skriv Desktop light mode showing group MMS",
-          },
           {
             src: rawAsset("skriv", "docs/screenshots/desktop-search.png"),
             label: "Global search (Ctrl+K)",
             alt: "Skriv Desktop global search",
+            theme: "dark",
           },
           {
             src: rawAsset("skriv", "docs/screenshots/desktop-settings.png"),
             label: "Settings & direct P2P sync",
             alt: "Skriv Desktop settings and direct peer-to-peer sync",
+            theme: "dark",
           },
         ],
       },
       {
-        title: "Mudita Kompakt (E-Ink)",
-        subtitle: "Monochrome layouts with crisp 1px dividers and zero motion.",
+        title: "Mudita Kompakt (E-Ink Monochrome)",
+        subtitle: "Reflective black-on-white E-Ink screens with crisp 1px dividers and zero motion.",
         layout: "phone",
+        eink: true,
         items: [
           {
             src: rawAsset("skriv", "docs/screenshots/kompakt-inbox.png"),
             label: "Inbox",
             alt: "Skriv Kompakt inbox",
+            theme: "eink",
           },
           {
             src: rawAsset("skriv", "docs/screenshots/kompakt-chat.png"),
             label: "Conversation",
             alt: "Skriv Kompakt conversation",
+            theme: "eink",
           },
           {
             src: rawAsset("skriv", "docs/screenshots/kompakt-group.png"),
             label: "Group MMS",
             alt: "Skriv Kompakt group MMS",
+            theme: "eink",
           },
           {
             src: rawAsset("skriv", "docs/screenshots/kompakt-sync.png"),
             label: "Desktop Sync",
             alt: "Skriv Kompakt desktop sync",
+            theme: "eink",
           },
           {
             src: rawAsset("skriv", "docs/screenshots/kompakt-settings.png"),
             label: "Settings",
             alt: "Skriv Kompakt settings",
+            theme: "eink",
           },
         ],
       },
@@ -146,6 +168,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
   },
   {
     slug: "tavle",
+    wave: "Wave 1",
     name: "Tavle",
     meaning: "board",
     category: "Human & Agent Collaboration",
@@ -159,7 +182,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     repo: `https://github.com/${GITHUB_ORG}/tavle`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/tavle/releases/latest`,
     highlights: [
-      "Native GPUI 3-column desktop inspector with channels, threads, task DAG controls, and encrypted attachment downloads.",
+      "Native GPUI 3-column desktop inspector with Light and Dark themes, channels, threads, task DAG controls, and encrypted attachment downloads.",
       "Local Ed25519 identities with scoped capability delegations for AI agents and human attribution.",
       "Cryptographically verified causal DAG over /atlify/tavle/sync/1 with deterministic convergence after offline work.",
       "Optional strict task-claim consensus over /atlify/tavle/quorum/1 plus blind always-on replication.",
@@ -170,6 +193,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
   },
   {
     slug: "lytt",
+    wave: "Wave 1",
     name: "Lytt",
     meaning: "listen",
     category: "Synced Music & Podcasts",
@@ -183,7 +207,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     repo: `https://github.com/${GITHUB_ORG}/lytt`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/lytt/releases/latest`,
     highlights: [
-      "Full listening player on both desktop (GPUI) and Android (E-Ink MMD and standard Android).",
+      "Full listening player on both desktop (GPUI Light & Dark themes) and Android (E-Ink MMD and standard Android).",
       "Synced Up-Next queue, playlists, playback speed, and cross-device timestamp handoff over /atlify/lytt/sync/1.",
       "Content-addressed BLAKE3 audio blobs with local SQLite metadata and full offline playback.",
       "Works peer-to-peer directly or through an optional Heim home node for async catch-up.",
@@ -193,6 +217,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
   },
   {
     slug: "heim",
+    wave: "Wave 1",
     name: "Heim",
     meaning: "home",
     category: "Always-On Personal Node",
@@ -217,6 +242,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
   },
   {
     slug: "gnist",
+    wave: "Wave 1",
     name: "Gnist",
     meaning: "spark",
     category: "BLE Tesla Phone Key",
@@ -246,92 +272,39 @@ export const WAVE_1_PRODUCTS: Product[] = [
     },
     screenshotGroups: [
       {
-        title: "Vehicle Controls & Status",
-        subtitle: "Made-up demo vehicle rendered in E-Ink black and white.",
+        title: "Vehicle Controls & Status (E-Ink Monochrome)",
+        subtitle: "Made-up demo vehicle rendered for reflective E-Ink displays. Preview on Light or Dark canvas below.",
         layout: "phone",
+        eink: true,
         items: [
-          {
-            src: rawAsset("gnist", "docs/screenshots/quick-controls.png"),
-            label: "Quick controls",
-            alt: "Gnist quick controls editor",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/charging.png"),
-            label: "Charging",
-            alt: "Gnist charging screen",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/climate.png"),
-            label: "Climate",
-            alt: "Gnist climate screen",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/controls.png"),
-            label: "Controls",
-            alt: "Gnist vehicle controls",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/seats.png"),
-            label: "Seat heaters",
-            alt: "Gnist seat heaters",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/location.png"),
-            label: "Location",
-            alt: "Gnist location screen",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/media.png"),
-            label: "Media",
-            alt: "Gnist media controls",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/car.png"),
-            label: "Car details",
-            alt: "Gnist car details",
-          },
+          { src: rawAsset("gnist", "docs/screenshots/quick-controls.png"), label: "Quick controls", alt: "Gnist quick controls editor", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/charging.png"), label: "Charging", alt: "Gnist charging screen", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/climate.png"), label: "Climate", alt: "Gnist climate screen", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/controls.png"), label: "Controls", alt: "Gnist vehicle controls", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/seats.png"), label: "Seat heaters", alt: "Gnist seat heaters", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/location.png"), label: "Location", alt: "Gnist location screen", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/media.png"), label: "Media", alt: "Gnist media controls", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/car.png"), label: "Car details", alt: "Gnist car details", theme: "eink" },
         ],
       },
       {
-        title: "Schedules, Bluetooth & Setup",
+        title: "Schedules, Bluetooth & Setup (E-Ink Monochrome)",
         layout: "phone",
+        eink: true,
         items: [
-          {
-            src: rawAsset("gnist", "docs/screenshots/schedule-warm.png"),
-            label: "Schedule",
-            alt: "Gnist warm schedule",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/bluetooth.png"),
-            label: "Bluetooth key",
-            alt: "Gnist unlock on approach",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/bluetooth-setup.png"),
-            label: "Phone key setup",
-            alt: "Gnist Bluetooth phone key setup",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/welcome.png"),
-            label: "First launch",
-            alt: "Gnist first launch",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/settings.png"),
-            label: "Settings",
-            alt: "Gnist settings",
-          },
-          {
-            src: rawAsset("gnist", "docs/screenshots/units.png"),
-            label: "Units",
-            alt: "Gnist units configuration",
-          },
+          { src: rawAsset("gnist", "docs/screenshots/schedule-warm.png"), label: "Schedule", alt: "Gnist warm schedule", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/bluetooth.png"), label: "Bluetooth key", alt: "Gnist unlock on approach", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/bluetooth-setup.png"), label: "Phone key setup", alt: "Gnist Bluetooth phone key setup", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/welcome.png"), label: "First launch", alt: "Gnist first launch", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/settings.png"), label: "Settings", alt: "Gnist settings", theme: "eink" },
+          { src: rawAsset("gnist", "docs/screenshots/units.png"), label: "Units", alt: "Gnist units configuration", theme: "eink" },
         ],
       },
     ],
   },
   {
     slug: "hvisk",
+    wave: "Wave 1",
     name: "Hvisk",
     meaning: "whisper",
     category: "E-Ink Signal Client",
@@ -357,73 +330,187 @@ export const WAVE_1_PRODUCTS: Product[] = [
     quickstartCode: `git clone https://github.com/atlifylabs/hvisk.git\ncd hvisk\n(cd rust/crates/still-ffi && boltffi pack android --release)\ngradle assembleRelease`,
     screenshotGroups: [
       {
-        title: "Mudita Kompakt (E-Ink)",
-        subtitle: "Captured in monochrome with made-up conversations.",
+        title: "Mudita Kompakt (E-Ink Monochrome)",
+        subtitle: "Captured in monochrome with made-up conversations. Preview on Light or Dark canvas below.",
         layout: "phone",
+        eink: true,
         items: [
-          {
-            src: rawAsset("hvisk", "docs/screenshots/conversations.png"),
-            label: "Conversations",
-            alt: "Hvisk conversation list",
-          },
-          {
-            src: rawAsset("hvisk", "docs/screenshots/conversation.png"),
-            label: "Chat",
-            alt: "Hvisk conversation view",
-          },
-          {
-            src: rawAsset("hvisk", "docs/screenshots/attachments.png"),
-            label: "Voice note & file",
-            alt: "Hvisk voice note and attachment",
-          },
-          {
-            src: rawAsset("hvisk", "docs/screenshots/message-actions.png"),
-            label: "Message actions",
-            alt: "Hvisk message actions",
-          },
-          {
-            src: rawAsset("hvisk", "docs/screenshots/group-details.png"),
-            label: "Group details",
-            alt: "Hvisk group details",
-          },
-          {
-            src: rawAsset("hvisk", "docs/screenshots/new-group.png"),
-            label: "New group",
-            alt: "Hvisk new group",
-          },
-          {
-            src: rawAsset("hvisk", "docs/screenshots/incoming-call.png"),
-            label: "Incoming call",
-            alt: "Hvisk incoming voice call",
-          },
-          {
-            src: rawAsset("hvisk", "docs/screenshots/call.png"),
-            label: "Voice call",
-            alt: "Hvisk active voice call",
-          },
-          {
-            src: rawAsset("hvisk", "docs/screenshots/safety-number.png"),
-            label: "Safety number",
-            alt: "Hvisk safety number verification",
-          },
-          {
-            src: rawAsset("hvisk", "docs/screenshots/search.png"),
-            label: "Search",
-            alt: "Hvisk search",
-          },
-          {
-            src: rawAsset("hvisk", "docs/screenshots/settings.png"),
-            label: "Settings",
-            alt: "Hvisk settings",
-          },
+          { src: rawAsset("hvisk", "docs/screenshots/conversations.png"), label: "Conversations", alt: "Hvisk conversation list", theme: "eink" },
+          { src: rawAsset("hvisk", "docs/screenshots/conversation.png"), label: "Chat", alt: "Hvisk conversation view", theme: "eink" },
+          { src: rawAsset("hvisk", "docs/screenshots/attachments.png"), label: "Voice note & file", alt: "Hvisk voice note and attachment", theme: "eink" },
+          { src: rawAsset("hvisk", "docs/screenshots/message-actions.png"), label: "Message actions", alt: "Hvisk message actions", theme: "eink" },
+          { src: rawAsset("hvisk", "docs/screenshots/group-details.png"), label: "Group details", alt: "Hvisk group details", theme: "eink" },
+          { src: rawAsset("hvisk", "docs/screenshots/new-group.png"), label: "New group", alt: "Hvisk new group", theme: "eink" },
+          { src: rawAsset("hvisk", "docs/screenshots/incoming-call.png"), label: "Incoming call", alt: "Hvisk incoming voice call", theme: "eink" },
+          { src: rawAsset("hvisk", "docs/screenshots/call.png"), label: "Voice call", alt: "Hvisk active voice call", theme: "eink" },
+          { src: rawAsset("hvisk", "docs/screenshots/safety-number.png"), label: "Safety number", alt: "Hvisk safety number verification", theme: "eink" },
+          { src: rawAsset("hvisk", "docs/screenshots/search.png"), label: "Search", alt: "Hvisk search", theme: "eink" },
+          { src: rawAsset("hvisk", "docs/screenshots/settings.png"), label: "Settings", alt: "Hvisk settings", theme: "eink" },
         ],
       },
     ],
   },
 ];
 
+export const FUTURE_PRODUCTS: Product[] = [
+  {
+    slug: "kilde",
+    wave: "Wave 2",
+    name: "Kilde",
+    meaning: "source",
+    category: "Account-Free App Store & Updater",
+    replaces: "App Stores",
+    tagline: "Account-free E-Ink and Android app catalog with SHA-256 and minisign verification.",
+    summary:
+      "Kilde installs and updates Atlify and open-source Android apps without a Google account or Play Services. Every release manifest is verified against pinned signing keys over RFC-0003 before installing.",
+    platforms: ["E-Ink Android", "Android"],
+    license: "Apache-2.0",
+    status: "Planned",
+    highlights: [
+      "Zero accounts, zero tracking, and direct downloads from verified GitHub releases.",
+      "Verifies SHA-256 hashes and minisign signatures locally before prompting Android to install.",
+      "Quiet E-Ink catalog built with com.atlify:eink-ui and Material 3 standard Android UI.",
+    ],
+  },
+  {
+    slug: "ark",
+    wave: "Wave 3",
+    name: "Ark",
+    meaning: "sheet",
+    category: "Local-First Notes & Docs",
+    replaces: "Cloud Docs",
+    tagline: "Local-first Markdown notes and collaborative CRDT documents over Iroh.",
+    summary:
+      "Ark stores plain Markdown and Loro CRDT documents locally in SQLite and syncs directly across your desktop, phone, and Heim home node without cloud subscriptions.",
+    platforms: ["Desktop GPUI", "E-Ink Android", "Android", "iOS"],
+    license: "Apache-2.0",
+    status: "Planned",
+    highlights: [
+      "Conflict-free collaborative editing powered by Loro CRDT over Iroh 1.7.",
+      "Clean plain-Markdown export and instant local full-text search.",
+      "Native Light and Dark desktop UI on atlify-gpui plus distraction-free E-Ink reading and drafting.",
+    ],
+  },
+  {
+    slug: "hvelv",
+    wave: "Wave 3",
+    name: "Hvelv",
+    meaning: "vault",
+    category: "Encrypted P2P File Vault",
+    replaces: "Cloud Drive",
+    tagline: "End-to-end encrypted peer-to-peer file vault via iroh-blobs and Heim.",
+    summary:
+      "Hvelv synchronizes folders and large files directly across your devices using content-addressed BLAKE3 chunks encrypted with XChaCha20-Poly1305.",
+    platforms: ["Desktop GPUI", "CLI", "Android", "iOS"],
+    license: "Apache-2.0",
+    status: "Planned",
+    highlights: [
+      "Content-addressed deduplication and resumable transfers via iroh-blobs.",
+      "Optional blind backup onto your Heim Raspberry Pi or Lightsail node.",
+      "Zero cloud storage fees and full client-side encryption.",
+    ],
+  },
+  {
+    slug: "brev",
+    wave: "Wave 3",
+    name: "Brev",
+    meaning: "letter",
+    category: "Offline-First Mail Client",
+    replaces: "Cloud Mail",
+    tagline: "Fast, calm IMAP and JMAP mail client for E-Ink phones and GPUI desktops.",
+    summary:
+      "Brev caches your mail locally in SQLite with instant FTS5 search, keyboard-first triage on desktop, and a quiet monochrome reading experience on E-Ink.",
+    platforms: ["Desktop GPUI", "E-Ink Android", "Android", "iOS"],
+    license: "Apache-2.0",
+    status: "Planned",
+    highlights: [
+      "Direct IMAP and JMAP connections with no middleman cloud sync servers.",
+      "Drafts and triage state sync across devices over Iroh.",
+      "Integrates locally with Folk for private contact lookup.",
+    ],
+  },
+  {
+    slug: "tid",
+    wave: "Wave 3",
+    name: "Tid",
+    meaning: "time",
+    category: "Local-First Calendar",
+    replaces: "Cloud Calendar",
+    tagline: "Offline-first calendar and scheduling with CalDAV and direct Iroh sync.",
+    summary:
+      "Tid keeps schedules readable on E-Ink and fast on desktop, syncing peer-to-peer between your own devices or bridging standard CalDAV servers.",
+    platforms: ["Desktop GPUI", "E-Ink Android", "Android", "iOS"],
+    license: "Apache-2.0",
+    status: "Planned",
+    highlights: [
+      "Instant offline schedule view with zero notification spam.",
+      "Direct peer-to-peer sync over Iroh plus optional CalDAV interoperability.",
+      "Shared Light and Dark desktop design language via atlify-gpui.",
+    ],
+  },
+  {
+    slug: "folk",
+    wave: "Wave 3",
+    name: "Folk",
+    meaning: "people",
+    category: "Private Address Book",
+    replaces: "Cloud Contacts",
+    tagline: "Local-first contact book feeding Skriv and Brev over encrypted P2P sync.",
+    summary:
+      "Folk replaces Google and iCloud contact syncing with an encrypted peer-to-peer address book that stays strictly on your own hardware.",
+    platforms: ["Desktop GPUI", "E-Ink Android", "Android", "iOS"],
+    license: "Apache-2.0",
+    status: "Planned",
+    highlights: [
+      "Standard vCard import/export and CardDAV bridge support.",
+      "Direct encrypted sync between Kompakt, Android, desktop, and Heim.",
+      "Zero third-party contact graph harvesting.",
+    ],
+  },
+  {
+    slug: "glimt",
+    wave: "Wave 3",
+    name: "Glimt",
+    meaning: "glimpse",
+    category: "Encrypted Photo Archive",
+    replaces: "Cloud Photos",
+    tagline: "Encrypted peer-to-peer photo archive with calm browsing and Heim backup.",
+    summary:
+      "Glimt backs up full-resolution camera rolls straight from your phone to your desktop and Heim home node over Iroh without uploading personal photos to third-party clouds.",
+    platforms: ["Desktop GPUI", "Android", "iOS"],
+    license: "Apache-2.0",
+    status: "Planned",
+    highlights: [
+      "Automatic LAN and direct-QUIC camera roll replication to Heim or desktop.",
+      "Client-side XChaCha20-Poly1305 encryption before bytes leave your phone.",
+      "Fast native GPUI Light and Dark gallery with zero AI upsells.",
+    ],
+  },
+  {
+    slug: "bil",
+    wave: "Wave 4",
+    name: "Bil",
+    meaning: "car",
+    category: "Open Multi-Make Vehicle Control",
+    replaces: "Connected Car Apps",
+    tagline: "Reserved for an open, multi-make offline vehicle remote and BLE phone key platform.",
+    summary:
+      "Bil generalizes the offline-first Bluetooth key and quiet telemetry architecture proven in Gnist into a pluggable multi-manufacturer vehicle control platform.",
+    platforms: ["E-Ink Android", "Android", "iOS"],
+    license: "Apache-2.0",
+    status: "Reserved",
+    highlights: [
+      "Pluggable vehicle transport adapters with offline BLE as the first-class path.",
+      "Consistent quiet monochrome E-Ink and standard mobile controls.",
+      "Zero telemetry and zero middleman cloud servers.",
+    ],
+  },
+];
+
+export const ALL_PRODUCTS: Product[] = [...WAVE_1_PRODUCTS, ...FUTURE_PRODUCTS];
+
 export const PRODUCT_BY_SLUG: Record<ProductSlug, Product> = Object.fromEntries(
-  WAVE_1_PRODUCTS.map((p) => [p.slug, p]),
+  ALL_PRODUCTS.map((p) => [p.slug, p]),
 ) as Record<ProductSlug, Product>;
 
 export const PLATFORM_REPOS = [
@@ -455,7 +542,7 @@ export const PLATFORM_REPOS = [
     name: "relay",
     layer: "Iroh 1.7 QUIC Relays",
     description:
-      "Dual-region self-hosted relay fleet in Oregon and Frankfurt forwarding encrypted QUIC traffic only, with public zero-PII status at status.atlify.com.",
+      "Dual-region self-hosted relay fleet in Oregon and Frankfurt forwarding encrypted QUIC traffic only, with live status at atlify.com/status.",
     repo: `https://github.com/${GITHUB_ORG}/relay`,
     license: "Apache-2.0",
   },
@@ -467,15 +554,4 @@ export const PLATFORM_REPOS = [
     repo: `https://github.com/${GITHUB_ORG}/standards`,
     license: "Apache-2.0",
   },
-];
-
-export const ROADMAP_FUTURE = [
-  { wave: "Wave 2", slug: "kilde", meaning: "source", replaces: "App Stores", summary: "Account-free E-Ink app store, SHA-256 verifier, and updater." },
-  { wave: "Wave 3", slug: "ark", meaning: "sheet", replaces: "Cloud Docs", summary: "Local-first Markdown notes and collaborative CRDT documents over Iroh." },
-  { wave: "Wave 3", slug: "hvelv", meaning: "vault", replaces: "Cloud Drive", summary: "End-to-end encrypted peer-to-peer file vault via iroh-blobs." },
-  { wave: "Wave 3", slug: "brev", meaning: "letter", replaces: "Cloud Mail", summary: "Offline-first IMAP and JMAP mail client for E-Ink and GPUI desktop." },
-  { wave: "Wave 3", slug: "tid", meaning: "time", replaces: "Cloud Calendar", summary: "Local-first calendar and scheduling with CalDAV and Iroh sync." },
-  { wave: "Wave 3", slug: "folk", meaning: "people", replaces: "Cloud Contacts", summary: "Local-first address book feeding Skriv and Brev." },
-  { wave: "Wave 3", slug: "glimt", meaning: "glimpse", replaces: "Cloud Photos", summary: "Encrypted peer-to-peer photo archive with calm browsing." },
-  { wave: "Wave 4", slug: "bil", meaning: "car", replaces: "Connected Car Apps", summary: "Reserved for open, multi-make offline vehicle and BLE key control." },
 ];
