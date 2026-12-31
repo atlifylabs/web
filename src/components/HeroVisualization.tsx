@@ -812,19 +812,34 @@ function renderScene(
   }
 
   // ------------------------------------------------------------------
-  // LAYER 4: Quiet Hardware Labels
+  // LAYER 4: Quiet Architectural Hardware Labels (with subtle backdrop)
   // ------------------------------------------------------------------
   ctx.font = '500 10px "Geist Mono", ui-monospace, monospace';
   ctx.textAlign = "center";
-  ctx.fillStyle = p.muted;
+  ctx.textBaseline = "middle";
 
-  const tags: [string, Pt][] = [
-    ["kompakt · e-ink", iso(-2.45, -0.35, 0)],
-    ["desktop · gpui", iso(1.95, -1.2, 0)],
-    ["heim · home node", iso(-1.85, 3.2, 0)],
-    ["gnist · ble key", iso(2.15, 2.65, 0)],
+  const tags: [string, Pt, number][] = [
+    ["kompakt · e-ink", iso(-2.45, -0.3, 0), 18],
+    ["desktop · gpui", iso(2.05, -0.95, 0), 16],
+    ["heim · home node", iso(-1.65, 3.2, 0), 16],
+    ["gnist · ble key", iso(2.3, 2.95, 0), 20],
   ];
-  for (const [label, pt] of tags) {
-    ctx.fillText(label, pt.x, pt.y + 8);
+  for (const [label, pt, dy] of tags) {
+    const lx = Math.max(54, Math.min(w - 54, pt.x));
+    const ly = Math.max(18, Math.min(h - 32, pt.y + dy));
+    const tw = ctx.measureText(label).width;
+    const pw = tw + 12;
+    const ph = 18;
+    ctx.save();
+    ctx.fillStyle = p.dark ? "rgba(10, 10, 12, 0.86)" : "rgba(250, 250, 250, 0.88)";
+    ctx.strokeStyle = p.lineSoft;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(lx - pw / 2, ly - ph / 2, pw, ph, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = p.muted;
+    ctx.fillText(label, lx, ly + 0.5);
+    ctx.restore();
   }
 }
