@@ -38,3 +38,5 @@ export function GET(request: Request) {
     },
   });
 }
+
+export const HEAD = GET;
