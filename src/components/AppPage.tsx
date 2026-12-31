@@ -129,7 +129,7 @@ export function AppPage(props: AppPageProps) {
                     </span>
                   </div>
                   <div class="mt-2 flex flex-wrap items-center gap-2">
-                    <Badge>{props.product.wave}</Badge>
+                    <Badge>{props.product.status}</Badge>
                     <Badge>{props.product.license}</Badge>
                     <span class="font-mono text-xs text-[var(--fg-muted)]">
                       {props.product.platforms.join(" · ")}
@@ -379,16 +379,16 @@ export function AppPage(props: AppPageProps) {
             fallback={
               <div>
                 <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-                  Roadmap Status
+                  Status
                 </div>
                 <h2 class="mt-1 text-xl font-semibold tracking-tight">
-                  {props.product.wave} ({props.product.status})
+                  {props.product.status}
                 </h2>
                 <div class="mt-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--fg-secondary)]">
                   <p>
-                    {props.product.name} is planned for {props.product.wave} and will share the
-                    Atlify Rust SDK, Android Compose library, Apple SwiftUI kit, and optional Heim
-                    home-node replication.
+                    {props.product.name} is on the roadmap and will share the Atlify Rust SDK,
+                    Android Compose library, Apple SwiftUI kit, and optional Heim home-node
+                    replication.
                   </p>
                   <p class="mt-3">
                     Track design progress in{" "}

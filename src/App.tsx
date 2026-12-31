@@ -236,15 +236,15 @@ export default function App() {
               </div>
             </section>
 
-            {/* Wave 1 Apps */}
+            {/* Core Apps */}
             <section id="apps" class="border-b border-[var(--border-hairline)] py-16 sm:py-20">
               <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
                 <div>
                   <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-                    Wave 1 · Core Suite
+                    Applications
                   </div>
                   <h2 class="mt-1 text-2xl font-semibold tracking-tight">
-                    Short Norwegian names. Quiet human tools.
+                    Apps
                   </h2>
                 </div>
                 <p class="text-xs text-[var(--fg-muted)]">
@@ -346,7 +346,7 @@ export default function App() {
               <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
                 <div>
                   <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-                    Waves 2 to 4 · Roadmap
+                    Roadmap
                   </div>
                   <h2 class="mt-1 text-2xl font-semibold tracking-tight">What comes next</h2>
                 </div>
@@ -364,7 +364,6 @@ export default function App() {
                 <table class="w-full border-collapse text-left text-sm">
                   <thead>
                     <tr class="border-b border-[var(--border-hairline)] bg-[var(--bg-sidebar)] font-mono text-xs text-[var(--fg-muted)]">
-                      <th class="px-4 py-2.5 font-medium">Wave</th>
                       <th class="px-4 py-2.5 font-medium">Name</th>
                       <th class="px-4 py-2.5 font-medium">Replaces</th>
                       <th class="px-4 py-2.5 font-medium">Scope</th>
@@ -377,9 +376,6 @@ export default function App() {
                           onClick={() => navigate(`/${row.slug}`)}
                           class="cursor-pointer hover:bg-[var(--bg-surface)]/60"
                         >
-                          <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-[var(--fg-muted)]">
-                            {row.wave}
-                          </td>
                           <td class="whitespace-nowrap px-4 py-3 font-mono text-sm font-medium">
                             <a
                               href={`/${row.slug}`}
