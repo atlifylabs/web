@@ -375,17 +375,8 @@ function renderScene(
   const fHeim = Math.sin(t * 1.1 + 3.0) * 0.05;
   const fCar = Math.sin(t * 1.1 + 4.5) * 0.05;
 
-  // Center Atlify Hex Node hub + breathing discovery ring
-  const hubPt = iso(0, 0, 0.12);
-  const pulse = (t * 0.32) % 1;
-  ctx.strokeStyle = `rgba(${p.accentRgb}, ${((1 - pulse) * 0.3).toFixed(3)})`;
-  ctx.lineWidth = 1.15;
-  ctx.beginPath();
-  ctx.arc(hubPt.x, hubPt.y, 18 + pulse * unit * 2.0, 0, Math.PI * 2);
-  ctx.stroke();
-
   // ------------------------------------------------------------------
-  // LAYER 2: Encrypted P2P QUIC & BLE Sync Arcs
+  // LAYER 2: Pure Device-to-Device P2P Mesh (Zero Central Server)
   // ------------------------------------------------------------------
   const carCenter = iso(1.95, 1.85, 0.28 + fCar);
   const anchors = {
@@ -395,28 +386,64 @@ function renderScene(
     gnist: carCenter,
   };
 
-  const links: { a: Pt; b: Pt; lift: number; speed: number; offset: number; dashed?: boolean }[] = [
-    { a: anchors.kompakt, b: anchors.desktop, lift: 0.98, speed: 0.23, offset: 0.0 },
-    { a: anchors.kompakt, b: anchors.heim, lift: 0.8, speed: 0.2, offset: 0.34 },
-    { a: anchors.desktop, b: anchors.heim, lift: 0.65, speed: 0.18, offset: 0.67 },
-    { a: anchors.kompakt, b: anchors.gnist, lift: 0.72, speed: 0.25, offset: 0.5, dashed: true },
-    { a: anchors.desktop, b: hubPt, lift: 0.32, speed: 0.27, offset: 0.16 },
-    { a: anchors.heim, b: hubPt, lift: 0.32, speed: 0.27, offset: 0.78 },
+  // Subtle peer-level discovery pulses radiating from each user-owned device (equal peers, no center)
+  const peerPulses: [Pt, number][] = [
+    [anchors.kompakt, 0.0],
+    [anchors.desktop, 0.33],
+    [anchors.heim, 0.66],
+  ];
+  for (const [pt, phase] of peerPulses) {
+    const wave = (t * 0.28 + phase) % 1;
+    ctx.strokeStyle = `rgba(${p.accentRgb}, ${((1 - wave) * 0.22).toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 14 + wave * unit * 1.35, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Strictly peer-to-peer links between devices (bidirectional packets, no hub)
+  const links: {
+    a: Pt;
+    b: Pt;
+    lift: number;
+    speed: number;
+    offset: number;
+    reverse?: boolean;
+    dashed?: boolean;
+  }[] = [
+    { a: anchors.kompakt, b: anchors.desktop, lift: 0.92, speed: 0.22, offset: 0.0 },
+    { a: anchors.desktop, b: anchors.kompakt, lift: 0.92, speed: 0.22, offset: 0.52 },
+    { a: anchors.kompakt, b: anchors.heim, lift: 0.78, speed: 0.19, offset: 0.24 },
+    { a: anchors.heim, b: anchors.kompakt, lift: 0.78, speed: 0.19, offset: 0.74 },
+    { a: anchors.desktop, b: anchors.heim, lift: 0.55, speed: 0.17, offset: 0.38 },
+    { a: anchors.heim, b: anchors.desktop, lift: 0.55, speed: 0.17, offset: 0.88 },
+    { a: anchors.kompakt, b: anchors.gnist, lift: 0.65, speed: 0.24, offset: 0.15, dashed: true },
   ];
 
+  // Draw each unique geometric arc once, then animate bidirectional peer packets along them
+  const drawnArcs = new Set<string>();
   for (const lk of links) {
+    const key = [
+      Math.round(Math.min(lk.a.x, lk.b.x)),
+      Math.round(Math.min(lk.a.y, lk.b.y)),
+      Math.round(Math.max(lk.a.x, lk.b.x)),
+      Math.round(Math.max(lk.a.y, lk.b.y)),
+    ].join(":");
     const mx = (lk.a.x + lk.b.x) * 0.5;
     const my = (lk.a.y + lk.b.y) * 0.5 - unit * lk.lift;
 
-    ctx.save();
-    ctx.setLineDash(lk.dashed ? [3, 4] : [5, 4]);
-    ctx.strokeStyle = p.lineStrong;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(lk.a.x, lk.a.y);
-    ctx.quadraticCurveTo(mx, my, lk.b.x, lk.b.y);
-    ctx.stroke();
-    ctx.restore();
+    if (!drawnArcs.has(key)) {
+      drawnArcs.add(key);
+      ctx.save();
+      ctx.setLineDash(lk.dashed ? [3, 4] : [5, 4]);
+      ctx.strokeStyle = p.lineStrong;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(lk.a.x, lk.a.y);
+      ctx.quadraticCurveTo(mx, my, lk.b.x, lk.b.y);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     const u = (t * lk.speed + lk.offset) % 1;
     const bez = (s: number): Pt => ({
@@ -424,7 +451,7 @@ function renderScene(
       y: (1 - s) * (1 - s) * lk.a.y + 2 * (1 - s) * s * my + s * s * lk.b.y,
     });
     const head = bez(u);
-    const tail = bez(Math.max(0, u - 0.14));
+    const tail = bez(Math.max(0, u - 0.13));
 
     const grad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
     grad.addColorStop(0, `rgba(${p.accentRgb}, 0)`);
@@ -438,12 +465,9 @@ function renderScene(
 
     ctx.fillStyle = p.accent;
     ctx.beginPath();
-    ctx.arc(head.x, head.y, 2.7, 0, Math.PI * 2);
+    ctx.arc(head.x, head.y, 2.6, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  // Draw official Atlify Hex Node mark at center
-  drawOfficialHexLogo(ctx, hubPt.x, hubPt.y, Math.max(36, unit * 1.12), p, hexInner, hexOuter, true);
 
   // ------------------------------------------------------------------
   // LAYER 3: Hardware Ecosystem
