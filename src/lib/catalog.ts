@@ -11,11 +11,13 @@ export type MarkKind = AtlifyMarkKind;
 export const CAPTURE_SIZE = {
   phone: { width: 480, height: 752 },
   desktop: { width: 1170, height: 790 },
+  panel: { width: 400, height: 300 },
 } as const;
 
 export type MediaPair = Readonly<Record<"light" | "dark", string>>;
 
 export interface ScreenshotItem {
+  surface?: "desktop" | "panel";
   image: MediaPair;
   label: string;
   alt: string;
@@ -51,6 +53,7 @@ export interface DeviceShowcase {
 
 export interface Product {
   slug: ProductSlug;
+  previewNote?: string;
   wave: "Wave 1" | "Wave 2" | "Wave 3" | "Wave 4";
   name: string;
   meaning: string;
@@ -68,6 +71,7 @@ export interface Product {
   repo?: string;
   releasesUrl?: string;
   highlights: string[];
+  installer?: string;
   quickstartTitle?: string;
   quickstartCode?: string;
   desktopShowcase?: ScreenshotItem & { title: string; caption: string };
@@ -84,6 +88,7 @@ function mediaPair(app: Wave1Slug, screen: string): MediaPair {
 export const WAVE_1_PRODUCTS: Product[] = [
   {
     slug: "skriv",
+    installer: "https://www.atlify.com/skriv.sh",
     wave: "Wave 1",
     name: "Skriv",
     meaning: "Write",
@@ -215,14 +220,16 @@ export const WAVE_1_PRODUCTS: Product[] = [
   },
   {
     slug: "tavle",
+    installer: "https://www.atlify.com/tavle.sh",
+    previewNote: "The new invite and agent screens shown here are in the source build. The installer gets the latest published release.",
     wave: "Wave 1",
     name: "Tavle",
     meaning: "Board",
     category: "Human & Agent Collaboration",
     tagline:
-      "Peer-to-peer workspace with channels, threads, tasks, and a scriptable CLI for AI agents. Every node keeps its own local SQLite causal log with no central server.",
+      "A shared board for people and their agents. Discuss a decision, turn it into a task and follow the work in one place.",
     summary:
-      "Tavle is a pure-Rust collaborative board and task DAG shared directly between people and AI agents over Iroh 1.7. Every mutation is a signed canonical CBOR event stored in local SQLite with FTS5 search, optional quorum task leases, and end-to-end encrypted blob attachments.",
+      "Invite a friend to a board you both keep on your own devices. Each of you can give an agent a role, limit it to a channel and follow its replies in the same conversation. Tavle syncs changes directly between peers when they reconnect.",
     platforms: ["Windows", "macOS", "Linux", "CLI", "iOS"],
     license: "Apache-2.0",
     status: "Active",
@@ -230,15 +237,15 @@ export const WAVE_1_PRODUCTS: Product[] = [
     repo: `https://github.com/${GITHUB_ORG}/tavle`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/tavle/releases/latest`,
     highlights: [
-      "Native GPUI 3-column desktop inspector with Light and Dark themes, channels, threads, task DAG controls, and encrypted attachment downloads.",
-      "Local Ed25519 identities with scoped capability delegations for AI agents and human attribution.",
+      "Follow a thread beside its channel and keep related tasks, replies and attachments together.",
+      "Give each local agent its own profile and set what it can read or change.",
       "Cryptographically verified causal DAG over /atlify/tavle/sync/1 with deterministic convergence after offline work.",
       "Optional strict task-claim consensus over /atlify/tavle/quorum/1 plus blind always-on replication.",
       "Single Cargo workspace in pure Rust with BoltFFI bindings for iOS.",
     ],
     heroMedia: {
       kind: "desktop",
-      caption: "Field Notes workspace",
+      caption: "Field Notes · Desktop preview",
       frames: [
         { desktop: mediaPair("tavle", "desktop-thread"), label: "Discuss the cover", duration: 3200 },
         { desktop: mediaPair("tavle", "desktop-reply"), label: "Read the new reply", duration: 2800 },
@@ -276,12 +283,33 @@ export const WAVE_1_PRODUCTS: Product[] = [
           alt: "Tavle inbox with unread replies and mentions from four channels",
         },
       },
+      {
+        title: "Bring a friend to the board",
+        description:
+          "Copy a private invitation with the steps to join. Your friend can paste the whole note into Tavle, then add their own agent on their device.",
+        shot: {
+          image: mediaPair("tavle", "desktop-invite"),
+          label: "Boards & invites",
+          alt: "Tavle settings with Copy invitation and a field for joining a board",
+        },
+      },
+      {
+        title: "Give an agent a role",
+        description:
+          "Choose its permissions and copy the brief into your agent session. Recent check-ins show when its listener last reached the board. Send a mention to test the reply.",
+        shot: {
+          image: mediaPair("tavle", "desktop-agents"),
+          label: "Agents",
+          alt: "Tavle agent setup with role, profile name and channel controls",
+        },
+      },
     ],
-    quickstartTitle: "Build and run locally",
+    quickstartTitle: "Build the desktop preview from source",
     quickstartCode: `git clone https://github.com/atlifylabs/tavle.git\ncd tavle\nmbx build --release --workspace\n./target/release/tavle-ui --storage ./.tavle --handle alice --board engineering`,
   },
   {
     slug: "lytt",
+    installer: "https://www.atlify.com/lytt.sh",
     wave: "Wave 1",
     name: "Lytt",
     meaning: "Listen",
@@ -412,6 +440,8 @@ export const WAVE_1_PRODUCTS: Product[] = [
   },
   {
     slug: "heim",
+    installer: "https://www.atlify.com/heim.sh",
+    previewNote: "The installer provides the node. The dashboard and E-Ink previews use the display tools in the source repository.",
     wave: "Wave 1",
     name: "Heim",
     meaning: "Home",
@@ -432,6 +462,38 @@ export const WAVE_1_PRODUCTS: Product[] = [
       "Clients can fetch records in arrival order for each app and namespace.",
       "Set a payload limit with --quota-mb. Leave additional space for the SQLite database and its journal.",
       "Linux releases include a systemd unit. The repository also includes a Dockerfile.",
+    ],
+    heroMedia: {
+      kind: "desktop",
+      caption: "Offline dashboard · Sample data",
+      frames: [
+        { desktop: mediaPair("heim", "desktop-dashboard"), label: "Check storage and device counts", duration: 4500 },
+        { desktop: mediaPair("heim", "desktop-private"), label: "Show storage alone", duration: 3500 },
+      ],
+    },
+    spotlights: [
+      {
+        title: "Check the node at a glance",
+        description:
+          "The local collector passes storage and device totals to a 400 × 300 E-Ink layout. The timestamp tells you when Heim last took a reading.",
+        shot: {
+          surface: "panel",
+          image: mediaPair("heim", "panel-dashboard"),
+          label: "Heim E-Ink preview",
+          alt: "Heim monochrome display showing 6.4 GiB used and three authorized devices",
+        },
+      },
+      {
+        title: "Keep counts off a shared screen",
+        description:
+          "Hide the device and record counts on a hallway display. You still see space used, the quota and a warning if a reading is overdue.",
+        shot: {
+          surface: "panel",
+          image: mediaPair("heim", "panel-private"),
+          label: "Storage-only E-Ink preview",
+          alt: "Heim monochrome display with just the storage bar, quota and last reading",
+        },
+      },
     ],
     quickstartTitle: "Start a node in the foreground",
     quickstartCode: `heim start --data-dir ./data --quota-mb 10240`,

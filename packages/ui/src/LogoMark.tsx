@@ -24,63 +24,52 @@ export function LogoMark(props: { kind: AtlifyMarkKind; class?: string }) {
     <Switch>
       <Match when={props.kind === "atlify"}>
         <svg viewBox="0 0 64 64" fill="none" class={cls()} aria-hidden="true">
-          <path
-            d="M41.5 26.5L32 21L22.5 26.5V37.5L32 43L41.5 37.5V26.5Z"
-            stroke="currentColor"
-            stroke-width="4.6"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M41.5 37.5L47.5 41L53 37.8V20.2L32 8L11 20.2V43.8L32 56L45.5 48.2"
-            stroke="currentColor"
-            stroke-width="4.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <circle cx="32" cy="32" r="3.4" fill="currentColor" />
+          <path d="M41.5 26.5L32 21L22.5 26.5V37.5L32 43L41.5 37.5V26.5Z" stroke="currentColor" stroke-width="4.6" stroke-linejoin="round"/>
+          <path d="M41.5 37.5L47.5 41L53 37.8V20.2L32 8L11 20.2V43.8L32 56L45.5 48.2" stroke="currentColor" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="32" r="3.4" fill="currentColor"/>
         </svg>
       </Match>
       <Match when={props.kind === "skriv"}>
         <svg viewBox="0 0 64 64" fill="none" class={cls()} aria-hidden="true">
-          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5" />
-          <path d="M16 20H48V40H27L16 48V20Z" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M24 28H40M24 34H34" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
+          <path d="M16 20H48V40H27L16 48V20Z" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 28H40M24 34H34" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
         </svg>
       </Match>
       <Match when={props.kind === "tavle"}>
         <svg viewBox="0 0 64 64" fill="none" class={cls()} aria-hidden="true">
-          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5" />
-          <rect x="15" y="17" width="34" height="30" rx="4" stroke="currentColor" stroke-width="3.2" />
-          <path d="M26 17V47M38 17V47M26 29H49" stroke="currentColor" stroke-width="3" />
+          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
+          <rect x="15" y="17" width="34" height="30" rx="4" stroke="currentColor" stroke-width="3.2"/>
+          <path d="M26 17V47M38 17V47M26 29H49" stroke="currentColor" stroke-width="3"/>
         </svg>
       </Match>
       <Match when={props.kind === "lytt"}>
         <svg viewBox="0 0 64 64" fill="none" class={cls()} aria-hidden="true">
-          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5" />
-          <circle cx="32" cy="32" r="15" stroke="currentColor" stroke-width="3.2" />
-          <circle cx="32" cy="32" r="6" stroke="currentColor" stroke-width="3.2" />
-          <circle cx="32" cy="32" r="2" fill="currentColor" />
+          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
+          <circle cx="32" cy="32" r="15" stroke="currentColor" stroke-width="3.2"/>
+          <circle cx="32" cy="32" r="6" stroke="currentColor" stroke-width="3.2"/>
+          <circle cx="32" cy="32" r="2" fill="currentColor"/>
         </svg>
       </Match>
       <Match when={props.kind === "heim"}>
         <svg viewBox="0 0 64 64" fill="none" class={cls()} aria-hidden="true">
-          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5" />
-          <path d="M16 30L32 16L48 30" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M21 26V47H43V26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="32" cy="36" r="3.5" fill="currentColor" />
+          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
+          <path d="M16 30L32 16L48 30" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M21 26V47H43V26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="36" r="3.5" fill="currentColor"/>
         </svg>
       </Match>
       <Match when={props.kind === "gnist"}>
         <svg viewBox="0 0 64 64" fill="none" class={cls()} aria-hidden="true">
-          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5" />
-          <path d="M35 14L20 35H32L29 50L44 29H32L35 14Z" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
+          <path d="M35 14L20 35H32L29 50L44 29H32L35 14Z" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </Match>
       <Match when={props.kind === "hvisk"}>
         <svg viewBox="0 0 64 64" fill="none" class={cls()} aria-hidden="true">
-          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5" />
-          <circle cx="32" cy="31" r="14" stroke="currentColor" stroke-width="3.2" stroke-dasharray="6 4" />
-          <path d="M26 31C28 28 30 34 32 31C34 28 36 34 38 31" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
+          <circle cx="32" cy="31" r="14" stroke="currentColor" stroke-width="3.2" stroke-dasharray="6 4"/>
+          <path d="M26 31C28 28 30 34 32 31C34 28 36 34 38 31" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </Match>
       <Match when={props.kind === "kilde"}>

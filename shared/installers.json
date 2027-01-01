@@ -1,0 +1,27 @@
+{
+  "skriv": {
+    "v0.2.0": {
+      "linux-x86_64.tar.gz": "e5d42c5aa1fe325408dcabe02cc97f2dc655d5b5267e6210a7742f661891ea90",
+      "macos-arm64.dmg": "20ad59e0b2d0a11792e99350011165e6f4842f973c168f64a6862f100848f297"
+    }
+  },
+  "tavle": {
+    "v0.2.0": {
+      "linux-x86_64.tar.gz": "29d8d4dd9566f6984101e4cc85e21e179ef4ea432600c8e66336598b14fc2d56",
+      "macos-arm64.dmg": "9c68c81c42aea575246313f647c41b49f111af4e54412873b3b8dfbc92a9d556"
+    }
+  },
+  "lytt": {
+    "v0.1.0": {
+      "linux-x86_64.tar.gz": "7de2dcba652a42d65d76cb0529da174ce3782d671a3200c635bd985e3e7e54e8",
+      "macos-arm64.dmg": "791c833c12bb3d22136d06d63fe58f2efcf1a75189d7b937e7d26498d4a04cad"
+    }
+  },
+  "heim": {
+    "v0.1.0": {
+      "linux-x86_64.tar.gz": "add7f11893edf67a8142859d398a9e3bc01074be0e9510bec820125d7e8b134a",
+      "linux-aarch64.tar.gz": "a8c171ea275b1ad4d0032f56a1faeaad247fc4ebadca12b76c6cc92d6973ab28",
+      "macos-arm64.tar.gz": "a8cfa9abc5137c9e86d141e13052cf62d3118d80205dd3b7b268e4dd78254573"
+    }
+  }
+}

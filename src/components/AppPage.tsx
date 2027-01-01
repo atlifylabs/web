@@ -164,6 +164,26 @@ export function AppPage(props: AppPageProps) {
               </Show>
             </div>
 
+            <Show when={props.product.installer}>
+              {(url) => (
+                <div class="mt-6 max-w-xl" data-install>
+                  <CodeBlock
+                    code={`curl -fsSL ${url()} | bash`}
+                    label={props.product.slug === "heim" ? "Linux x86_64 and ARM64 · Apple Silicon" : "Linux x86_64 · Apple Silicon"}
+                  />
+                  <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
+                    <span>Installs for your user · SHA-256 checked</span>
+                    <a class="underline underline-offset-4 hover:text-[var(--fg-primary)]" href={url()} target="_blank" rel="noreferrer">
+                      Review script ↗
+                    </a>
+                  </div>
+                  <Show when={props.product.previewNote}>
+                    {(note) => <p class="mt-3 text-xs leading-relaxed text-[var(--fg-secondary)]">{note()}</p>}
+                  </Show>
+                </div>
+              )}
+            </Show>
+
             <Show when={props.product.licenseNote}>
               {(note) => (
                 <p class="mt-5 max-w-2xl rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--fg-secondary)]">
@@ -364,10 +384,12 @@ export function AppPage(props: AppPageProps) {
                 <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
                   Developers
                 </div>
-                <h2 class="mt-1 mb-4 text-xl font-semibold tracking-tight">
-                  {props.product.quickstartTitle}
-                </h2>
-                <CodeBlock code={code()} label={props.product.slug} />
+                <details open={!props.product.installer} class="group mt-2">
+                  <summary class="mb-3 cursor-pointer text-sm font-medium">
+                    {props.product.quickstartTitle}
+                  </summary>
+                  <CodeBlock code={code()} label={props.product.slug} />
+                </details>
                 <Show when={props.product.repo}>
                   {(repoUrl) => (
                     <p class="mt-3 text-xs text-[var(--fg-muted)]">

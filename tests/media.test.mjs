@@ -8,9 +8,9 @@ import { ALL_PRODUCTS, CAPTURE_SIZE, PRODUCT_BY_SLUG } from "../src/lib/catalog.
 
 const root = new URL("../public/media/", import.meta.url);
 
-function checkCapture(path, theme, desktop) {
+function checkCapture(path, theme, surface) {
   const { data, width, height } = PNG.sync.read(readFileSync(new URL(path, root)));
-  assert.deepEqual({ width, height }, desktop ? CAPTURE_SIZE.desktop : CAPTURE_SIZE.phone, path);
+  assert.deepEqual({ width, height }, CAPTURE_SIZE[surface], path);
   // A dimmed desktop behind a settings dialog still has a lighter canvas in light mode.
   // Compare overall brightness so a white QR code on a dark phone remains valid.
   let total = 0;
@@ -43,19 +43,19 @@ test("Lytt and Tavle include static screenshots and multi-step demos", () => {
 test("every screenshot and demo frame has a matching native light and dark capture", () => {
   const paths = new Set();
   for (const product of ALL_PRODUCTS) {
-    const checkPair = (image, desktop = false) => {
+    const checkPair = (image, surface = "phone") => {
       assert.match(image.light, new RegExp(`^/media/${product.slug}/[a-z0-9-]+-light\\.png$`));
       assert.equal(image.dark, image.light.replace(/-light\.png$/, "-dark.png"));
       for (const theme of ["light", "dark"]) {
         const path = image[theme].slice("/media/".length);
         if (paths.has(path)) continue;
-        checkCapture(path, theme, desktop);
+        checkCapture(path, theme, surface);
         paths.add(path);
       }
     };
 
-    if (product.desktopShowcase) checkPair(product.desktopShowcase.image, true);
-    for (const { shot } of product.spotlights ?? []) checkPair(shot.image, true);
+    if (product.desktopShowcase) checkPair(product.desktopShowcase.image, "desktop");
+    for (const { shot } of product.spotlights ?? []) checkPair(shot.image, shot.surface ?? "desktop");
     for (const shot of product.deviceShowcase?.featured ?? []) checkPair(shot.image);
     for (const shot of product.deviceShowcase?.extra ?? []) checkPair(shot.image);
     const demo = product.heroMedia;
@@ -65,7 +65,7 @@ test("every screenshot and demo frame has a matching native light and dark captu
         assert.ok(frame.duration > 0);
         assert.ok(frame.label.trim());
         if (demo.kind !== "desktop") checkPair(frame.phone);
-        if (demo.kind !== "phone") checkPair(frame.desktop, true);
+        if (demo.kind !== "phone") checkPair(frame.desktop, "desktop");
       }
     }
   }

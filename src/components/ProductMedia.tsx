@@ -44,7 +44,7 @@ export function Preview(props: MediaProps & {
             <img
               src={url}
               alt={props.shot.alt}
-              {...CAPTURE_SIZE.desktop}
+              {...CAPTURE_SIZE[props.shot.surface ?? "desktop"]}
               loading={props.eager ? "eager" : "lazy"}
               class="block h-auto w-full"
             />
