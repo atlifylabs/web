@@ -1,27 +1,27 @@
 {
   "skriv": {
-    "v0.2.0": {
-      "linux-x86_64.tar.gz": "e5d42c5aa1fe325408dcabe02cc97f2dc655d5b5267e6210a7742f661891ea90",
-      "macos-arm64.dmg": "20ad59e0b2d0a11792e99350011165e6f4842f973c168f64a6862f100848f297"
+    "v0.2.1": {
+      "linux-x86_64.tar.gz": "b0defa8d7d957fe7ad887e77430e8fc2b2d8b3fca365d654337ded2a0ddc1d74",
+      "macos-arm64.dmg": "e8b328651a26a2573b51337dd40ff7dd11fb5b327c742374e4256bc5e430c462"
     }
   },
   "tavle": {
-    "v0.2.0": {
-      "linux-x86_64.tar.gz": "29d8d4dd9566f6984101e4cc85e21e179ef4ea432600c8e66336598b14fc2d56",
-      "macos-arm64.dmg": "9c68c81c42aea575246313f647c41b49f111af4e54412873b3b8dfbc92a9d556"
+    "v0.3.0": {
+      "linux-x86_64.tar.gz": "c87f0fffe622814f935ae2372afd41b4af12a760b7c3b7169c3de78ac907a4dc",
+      "macos-arm64.dmg": "a5ab0cd6d4f5f59dd2f7a01d93be39bcbb702934e7e0ae6b3d10ff83f0409061"
     }
   },
   "lytt": {
-    "v0.1.0": {
-      "linux-x86_64.tar.gz": "7de2dcba652a42d65d76cb0529da174ce3782d671a3200c635bd985e3e7e54e8",
-      "macos-arm64.dmg": "791c833c12bb3d22136d06d63fe58f2efcf1a75189d7b937e7d26498d4a04cad"
+    "v0.2.0": {
+      "linux-x86_64.tar.gz": "9199e3f76ec1a1860f616700956cc1e17fbeceb166b976aa721398406b316f06",
+      "macos-arm64.dmg": "f1d340b8c7176680c5cf7f696586e11da5726a6d31fe461914b5af2d000ad629"
     }
   },
   "heim": {
-    "v0.1.0": {
-      "linux-x86_64.tar.gz": "add7f11893edf67a8142859d398a9e3bc01074be0e9510bec820125d7e8b134a",
-      "linux-aarch64.tar.gz": "a8c171ea275b1ad4d0032f56a1faeaad247fc4ebadca12b76c6cc92d6973ab28",
-      "macos-arm64.tar.gz": "a8cfa9abc5137c9e86d141e13052cf62d3118d80205dd3b7b268e4dd78254573"
+    "v0.2.0": {
+      "linux-x86_64.tar.gz": "7f7ee2ef255855212c4ec15a4d5d6f547a15b9af3377579d9cef868c5c737c77",
+      "linux-aarch64.tar.gz": "3be975fe4e0936041c003170f321bf5cc1ad39209a528e07798c2a83f75e932f",
+      "macos-arm64.tar.gz": "bac4c9b8c5a25ad0a807f0062c32b636677ce53ca59a68133d80e252bb338f26"
     }
   }
 }

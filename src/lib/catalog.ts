@@ -53,7 +53,7 @@ export interface DeviceShowcase {
 
 export interface Product {
   slug: ProductSlug;
-  previewNote?: string;
+  installNote?: string;
   wave: "Wave 1" | "Wave 2" | "Wave 3" | "Wave 4";
   name: string;
   meaning: string;
@@ -221,7 +221,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
   {
     slug: "tavle",
     installer: "https://www.atlify.com/tavle.sh",
-    previewNote: "The new invite and agent screens shown here are in the source build. The installer gets the latest published release.",
+    installNote: "Upgrading from 0.2.0? Use Downloads for a manual update. Your boards and invitations carry over.",
     wave: "Wave 1",
     name: "Tavle",
     meaning: "Board",
@@ -245,7 +245,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     ],
     heroMedia: {
       kind: "desktop",
-      caption: "Field Notes · Desktop preview",
+      caption: "Field Notes · Tavle desktop",
       frames: [
         { desktop: mediaPair("tavle", "desktop-thread"), label: "Discuss the cover", duration: 3200 },
         { desktop: mediaPair("tavle", "desktop-reply"), label: "Read the new reply", duration: 2800 },
@@ -304,12 +304,13 @@ export const WAVE_1_PRODUCTS: Product[] = [
         },
       },
     ],
-    quickstartTitle: "Build the desktop preview from source",
+    quickstartTitle: "Build Tavle from source",
     quickstartCode: `git clone https://github.com/atlifylabs/tavle.git\ncd tavle\nmbx build --release --workspace\n./target/release/tavle-ui --storage ./.tavle --handle alice --board engineering`,
   },
   {
     slug: "lytt",
     installer: "https://www.atlify.com/lytt.sh",
+    installNote: "On Lytt 0.1.0 for desktop? Install this update manually from Downloads. Future updates are available in Settings.",
     wave: "Wave 1",
     name: "Lytt",
     meaning: "Listen",
@@ -441,7 +442,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
   {
     slug: "heim",
     installer: "https://www.atlify.com/heim.sh",
-    previewNote: "The installer provides the node. The dashboard and E-Ink previews use the display tools in the source repository.",
+    installNote: "This command installs the node. For the offline dashboard and E-Ink tools, get the Linux archive from Downloads.",
     wave: "Wave 1",
     name: "Heim",
     meaning: "Home",

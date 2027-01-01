@@ -321,7 +321,7 @@ export default function App() {
                               <div class="flex items-baseline gap-2">
                                 <span class="text-base font-semibold tracking-tight">{p.name}</span>
                                 <span class="font-mono text-xs text-[var(--fg-muted)]">
-                                  /{p.meaning}/
+                                  ({p.meaning})
                                 </span>
                               </div>
                               <div class="text-xs text-[var(--fg-muted)]">{p.category}</div>
@@ -432,10 +432,10 @@ export default function App() {
                               onClick={goToPage(`/${row.slug}`)}
                               class="hover:underline"
                             >
-                              {row.slug}
+                              {row.name}
                             </a>{" "}
                             <span class="text-xs font-normal text-[var(--fg-muted)]">
-                              /{row.meaning}/
+                              ({row.meaning})
                             </span>
                           </td>
                           <td class="whitespace-nowrap px-4 py-3 text-xs text-[var(--fg-secondary)]">

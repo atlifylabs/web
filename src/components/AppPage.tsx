@@ -83,7 +83,7 @@ export function AppPage(props: AppPageProps) {
                       {props.product.name}
                     </h1>
                     <span class="font-mono text-sm text-[var(--fg-muted)]">
-                      {props.product.meaning}
+                      ({props.product.meaning})
                     </span>
                   </div>
                   <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -177,7 +177,7 @@ export function AppPage(props: AppPageProps) {
                       Review script ↗
                     </a>
                   </div>
-                  <Show when={props.product.previewNote}>
+                  <Show when={props.product.installNote}>
                     {(note) => <p class="mt-3 text-xs leading-relaxed text-[var(--fg-secondary)]">{note()}</p>}
                   </Show>
                 </div>
