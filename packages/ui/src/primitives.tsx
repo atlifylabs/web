@@ -167,6 +167,8 @@ export function DeviceFrame(props: {
   alt: string;
   onClick?: () => void;
   eager?: boolean;
+  width?: number;
+  height?: number;
   class?: string;
 }) {
   return (
@@ -178,12 +180,18 @@ export function DeviceFrame(props: {
       }`}
     >
       <div class="overflow-hidden rounded-[14px] ring-1 ring-zinc-200/80 dark:ring-white/10">
-        <img
-          src={props.src}
-          alt={props.alt}
-          loading={props.eager ? "eager" : "lazy"}
-          class="block h-auto w-full object-contain"
-        />
+        <Show when={props.src} keyed>
+          {(src) => (
+            <img
+              src={src}
+              alt={props.alt}
+              width={props.width}
+              height={props.height}
+              loading={props.eager ? "eager" : "lazy"}
+              class="block h-auto w-full object-contain"
+            />
+          )}
+        </Show>
       </div>
     </button>
   );

@@ -1,4 +1,4 @@
-import releases from "../../shared/releases.json";
+import releases from "../../shared/releases.json" with { type: "json" };
 import type { AtlifyMarkKind } from "@atlify/ui";
 
 export const GITHUB_ORG = "atlifylabs";
@@ -8,20 +8,29 @@ export type FutureSlug = "kilde" | "ark" | "hvelv" | "brev" | "tid" | "folk" | "
 export type ProductSlug = Wave1Slug | FutureSlug;
 export type MarkKind = AtlifyMarkKind;
 
+export const CAPTURE_SIZE = {
+  phone: { width: 480, height: 752 },
+  desktop: { width: 1170, height: 790 },
+} as const;
+
+export type MediaPair = Readonly<Record<"light" | "dark", string>>;
+
 export interface ScreenshotItem {
-  src: string;
-  darkSrc?: string;
+  image: MediaPair;
   label: string;
   alt: string;
   caption?: string;
 }
 
-export interface PairedThemeScreenshot {
-  title: string;
-  subtitle: string;
-  light: ScreenshotItem;
-  dark: ScreenshotItem;
+interface DemoFrame {
+  phone: MediaPair;
+  label: string;
+  duration: number;
 }
+
+export type ProductDemo =
+  | { kind: "phone"; caption: string; frames: DemoFrame[] }
+  | { kind: "sync"; caption: string; frames: (DemoFrame & { desktop: MediaPair })[] };
 
 export interface EditorialSpotlight {
   title: string;
@@ -57,19 +66,16 @@ export interface Product {
   highlights: string[];
   quickstartTitle?: string;
   quickstartCode?: string;
-  pairedShowcase?: PairedThemeScreenshot;
+  desktopShowcase?: ScreenshotItem;
   spotlights?: EditorialSpotlight[];
-  heroMedia?: {
-    src: string;
-    caption: string;
-    alt: string;
-    kind: "wide" | "phone";
-  };
+  heroMedia?: ProductDemo;
   deviceShowcase?: DeviceShowcase;
 }
 
-const rawAsset = (repo: string, path: string) =>
-  `https://raw.githubusercontent.com/${GITHUB_ORG}/${repo}/main/${path}`;
+function mediaPair(app: Wave1Slug, screen: string): MediaPair {
+  const base = `/media/${app}/${screen}`;
+  return { light: `${base}-light.png`, dark: `${base}-dark.png` };
+}
 
 export const WAVE_1_PRODUCTS: Product[] = [
   {
@@ -98,25 +104,45 @@ export const WAVE_1_PRODUCTS: Product[] = [
     quickstartTitle: "Build from source",
     quickstartCode: `git clone https://github.com/atlifylabs/skriv.git\ncd skriv\nmbx build --release -p skriv-desktop\n./scripts/pack-android.sh`,
     heroMedia: {
-      src: rawAsset("skriv", "docs/screenshots/crdt-sync.gif"),
-      caption: "Live Loro CRDT draft sync between Skriv Desktop and Mudita Kompakt.",
-      alt: "Live Loro CRDT draft sync between Skriv Desktop and Mudita Kompakt",
-      kind: "wide",
+      kind: "sync",
+      caption: "Shared draft",
+      frames: [
+        {
+          desktop: mediaPair("skriv", "desktop-draft-4"),
+          phone: mediaPair("skriv", "draft-4"),
+          label: "See you at seven!",
+          duration: 3000,
+        },
+        {
+          desktop: mediaPair("skriv", "desktop"),
+          phone: mediaPair("skriv", "kompakt-chat"),
+          label: "",
+          duration: 1250,
+        },
+        {
+          desktop: mediaPair("skriv", "desktop-draft-1"),
+          phone: mediaPair("skriv", "draft-1"),
+          label: "See",
+          duration: 700,
+        },
+        {
+          desktop: mediaPair("skriv", "desktop-draft-2"),
+          phone: mediaPair("skriv", "draft-2"),
+          label: "See you",
+          duration: 850,
+        },
+        {
+          desktop: mediaPair("skriv", "desktop-draft-3"),
+          phone: mediaPair("skriv", "draft-3"),
+          label: "See you at",
+          duration: 850,
+        },
+      ],
     },
-    pairedShowcase: {
-      title: "Light & Dark mode on Desktop",
-      subtitle:
-        "Switch the site theme above to compare the same conversation in Light and Dark appearance.",
-      light: {
-        src: rawAsset("skriv", "docs/screenshots/desktop-light.png"),
-        label: "Desktop Light mode",
-        alt: "Skriv Desktop light mode",
-      },
-      dark: {
-        src: rawAsset("skriv", "docs/screenshots/desktop-dark.png"),
-        label: "Desktop Dark mode",
-        alt: "Skriv Desktop dark mode",
-      },
+    desktopShowcase: {
+      image: mediaPair("skriv", "desktop"),
+      label: "Skriv Desktop",
+      alt: "Skriv Desktop with a conversation open beside the inbox",
     },
     spotlights: [
       {
@@ -124,7 +150,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
         description:
           "Press Ctrl+K from anywhere to search messages and jump straight into a thread, backed by local SQLite FTS5 indexing.",
         shot: {
-          src: rawAsset("skriv", "docs/screenshots/desktop-search.png"),
+          image: mediaPair("skriv", "desktop-search"),
           label: "Global search (Ctrl+K)",
           alt: "Skriv Desktop global search",
         },
@@ -134,7 +160,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
         description:
           "Monitor direct QUIC latency, toggle Local / Direct only mode to disable relays completely, and adjust text scale without leaving settings.",
         shot: {
-          src: rawAsset("skriv", "docs/screenshots/desktop-settings.png"),
+          image: mediaPair("skriv", "desktop-settings"),
           label: "Settings & direct P2P sync",
           alt: "Skriv Desktop settings and direct peer-to-peer sync",
         },
@@ -143,22 +169,22 @@ export const WAVE_1_PRODUCTS: Product[] = [
     deviceShowcase: {
       title: "Built for Mudita Kompakt E-Ink",
       subtitle:
-        "Reflective black-on-white layouts with 1px hairlines, zero animation, and one-tap pairing.",
+        "High-contrast light and dark layouts with fine dividers and no scrolling animations.",
       featured: [
         {
-          src: rawAsset("skriv", "docs/screenshots/kompakt-inbox.png"),
+          image: mediaPair("skriv", "kompakt-inbox"),
           label: "Inbox",
           caption: "Clean thread list with unread dots and pin indicators.",
           alt: "Skriv Kompakt inbox",
         },
         {
-          src: rawAsset("skriv", "docs/screenshots/kompakt-chat.png"),
+          image: mediaPair("skriv", "kompakt-chat"),
           label: "Conversation",
           caption: "High-contrast bubbles, attachments, and one-tap call action.",
           alt: "Skriv Kompakt conversation",
         },
         {
-          src: rawAsset("skriv", "docs/screenshots/kompakt-sync.png"),
+          image: mediaPair("skriv", "kompakt-sync"),
           label: "Desktop Sync",
           caption: "Pair once by scanning a QR code from Skriv Desktop.",
           alt: "Skriv Kompakt desktop sync",
@@ -166,13 +192,13 @@ export const WAVE_1_PRODUCTS: Product[] = [
       ],
       extra: [
         {
-          src: rawAsset("skriv", "docs/screenshots/kompakt-group.png"),
+          image: mediaPair("skriv", "kompakt-group"),
           label: "Group MMS",
           caption: "Multi-recipient MMS with sender headers and reaction chips.",
           alt: "Skriv Kompakt group MMS",
         },
         {
-          src: rawAsset("skriv", "docs/screenshots/kompakt-settings.png"),
+          image: mediaPair("skriv", "kompakt-settings"),
           label: "Settings",
           caption: "Background delivery, DuraSpeed shortcut, and direct sync options.",
           alt: "Skriv Kompakt settings",
@@ -283,10 +309,17 @@ export const WAVE_1_PRODUCTS: Product[] = [
     quickstartTitle: "Build and test",
     quickstartCode: `git clone https://github.com/atlifylabs/gnist.git\ncd gnist\ngradle testReleaseUnitTest\ngradle assembleRelease`,
     heroMedia: {
-      src: rawAsset("gnist", "docs/screenshots/demo.gif"),
-      caption: "Live E-Ink vehicle view toggling locks, charge port, climate, trunk, windows, sentry, and frunk.",
-      alt: "Gnist live car view demo",
       kind: "phone",
+      caption: "Demo vehicle",
+      frames: [
+        { phone: mediaPair("gnist", "car-0"), label: "Charging", duration: 2400 },
+        { phone: mediaPair("gnist", "car-1"), label: "Unlocked", duration: 1900 },
+        { phone: mediaPair("gnist", "car-2"), label: "Trunk open", duration: 1900 },
+        { phone: mediaPair("gnist", "car-3"), label: "Frunk open", duration: 1900 },
+        { phone: mediaPair("gnist", "car-4"), label: "Windows vented", duration: 1900 },
+        { phone: mediaPair("gnist", "car-5"), label: "Climate on", duration: 1900 },
+        { phone: mediaPair("gnist", "car-6"), label: "Sentry mode", duration: 2400 },
+      ],
     },
     deviceShowcase: {
       title: "Designed for one-tap E-Ink control",
@@ -294,36 +327,36 @@ export const WAVE_1_PRODUCTS: Product[] = [
         "No background polling, no animations, and one short vibration when the car confirms an action. Shown with a synthetic demo vehicle.",
       featured: [
         {
-          src: rawAsset("gnist", "docs/screenshots/quick-controls.png"),
+          image: mediaPair("gnist", "quick-controls"),
           label: "Quick controls",
           caption: "Swap any of the four home buttons with a long-press.",
           alt: "Gnist quick controls editor",
         },
         {
-          src: rawAsset("gnist", "docs/screenshots/charging.png"),
+          image: mediaPair("gnist", "charging"),
           label: "Charging",
           caption: "Charge limit, current, and energy added in one quiet view.",
           alt: "Gnist charging screen",
         },
         {
-          src: rawAsset("gnist", "docs/screenshots/bluetooth.png"),
+          image: mediaPair("gnist", "bluetooth"),
           label: "Bluetooth phone key",
           caption: "Walk-up unlock and walk-away lock straight over BLE.",
           alt: "Gnist unlock on approach",
         },
       ],
       extra: [
-        { src: rawAsset("gnist", "docs/screenshots/climate.png"), label: "Climate", alt: "Gnist climate screen" },
-        { src: rawAsset("gnist", "docs/screenshots/controls.png"), label: "Controls", alt: "Gnist vehicle controls" },
-        { src: rawAsset("gnist", "docs/screenshots/seats.png"), label: "Seat heaters", alt: "Gnist seat heaters" },
-        { src: rawAsset("gnist", "docs/screenshots/location.png"), label: "Location", alt: "Gnist location screen" },
-        { src: rawAsset("gnist", "docs/screenshots/media.png"), label: "Media", alt: "Gnist media controls" },
-        { src: rawAsset("gnist", "docs/screenshots/car.png"), label: "Car details", alt: "Gnist car details" },
-        { src: rawAsset("gnist", "docs/screenshots/schedule-warm.png"), label: "Schedule", alt: "Gnist warm schedule" },
-        { src: rawAsset("gnist", "docs/screenshots/bluetooth-setup.png"), label: "Phone key setup", alt: "Gnist Bluetooth phone key setup" },
-        { src: rawAsset("gnist", "docs/screenshots/welcome.png"), label: "First launch", alt: "Gnist first launch" },
-        { src: rawAsset("gnist", "docs/screenshots/settings.png"), label: "Settings", alt: "Gnist settings" },
-        { src: rawAsset("gnist", "docs/screenshots/units.png"), label: "Units", alt: "Gnist units configuration" },
+        { image: mediaPair("gnist", "climate"), label: "Climate", alt: "Gnist climate screen" },
+        { image: mediaPair("gnist", "controls"), label: "Controls", alt: "Gnist vehicle controls" },
+        { image: mediaPair("gnist", "seats"), label: "Seat heaters", alt: "Gnist seat heaters" },
+        { image: mediaPair("gnist", "location"), label: "Location", alt: "Gnist location screen" },
+        { image: mediaPair("gnist", "media"), label: "Media", alt: "Gnist media controls" },
+        { image: mediaPair("gnist", "car"), label: "Car details", alt: "Gnist car details" },
+        { image: mediaPair("gnist", "schedule-warm"), label: "Schedule", alt: "Gnist warm schedule" },
+        { image: mediaPair("gnist", "bluetooth-setup"), label: "Phone key setup", alt: "Gnist Bluetooth phone key setup" },
+        { image: mediaPair("gnist", "welcome"), label: "First launch", alt: "Gnist first launch" },
+        { image: mediaPair("gnist", "settings"), label: "Settings", alt: "Gnist settings" },
+        { image: mediaPair("gnist", "units"), label: "Units", alt: "Gnist units configuration" },
       ],
     },
   },
@@ -360,33 +393,33 @@ export const WAVE_1_PRODUCTS: Product[] = [
         "Plain rows, crisp contrast, and encrypted local storage. Captured in monochrome with made-up conversations.",
       featured: [
         {
-          src: rawAsset("hvisk", "docs/screenshots/conversations.png"),
+          image: mediaPair("hvisk", "conversations"),
           label: "Conversations",
           caption: "Minimalist monochrome inbox matching Mudita Kompakt ergonomics.",
           alt: "Hvisk conversation list",
         },
         {
-          src: rawAsset("hvisk", "docs/screenshots/conversation.png"),
+          image: mediaPair("hvisk", "conversation"),
           label: "Chat",
           caption: "Replies, reactions, delivery ticks, and inline media.",
           alt: "Hvisk conversation view",
         },
         {
-          src: rawAsset("hvisk", "docs/screenshots/call.png"),
+          image: mediaPair("hvisk", "call"),
           label: "Voice calls",
           caption: "Encrypted one-to-one voice calls backed by RingRTC.",
           alt: "Hvisk active voice call",
         },
       ],
       extra: [
-        { src: rawAsset("hvisk", "docs/screenshots/attachments.png"), label: "Voice note & file", alt: "Hvisk voice note and attachment" },
-        { src: rawAsset("hvisk", "docs/screenshots/message-actions.png"), label: "Message actions", alt: "Hvisk message actions" },
-        { src: rawAsset("hvisk", "docs/screenshots/group-details.png"), label: "Group details", alt: "Hvisk group details" },
-        { src: rawAsset("hvisk", "docs/screenshots/new-group.png"), label: "New group", alt: "Hvisk new group" },
-        { src: rawAsset("hvisk", "docs/screenshots/incoming-call.png"), label: "Incoming call", alt: "Hvisk incoming voice call" },
-        { src: rawAsset("hvisk", "docs/screenshots/safety-number.png"), label: "Safety number", alt: "Hvisk safety number verification" },
-        { src: rawAsset("hvisk", "docs/screenshots/search.png"), label: "Search", alt: "Hvisk search" },
-        { src: rawAsset("hvisk", "docs/screenshots/settings.png"), label: "Settings", alt: "Hvisk settings" },
+        { image: mediaPair("hvisk", "attachments"), label: "Voice note & file", alt: "Hvisk voice note and attachment" },
+        { image: mediaPair("hvisk", "message-actions"), label: "Message actions", alt: "Hvisk message actions" },
+        { image: mediaPair("hvisk", "group-details"), label: "Group details", alt: "Hvisk group details" },
+        { image: mediaPair("hvisk", "new-group"), label: "New group", alt: "Hvisk new group" },
+        { image: mediaPair("hvisk", "incoming-call"), label: "Incoming call", alt: "Hvisk incoming voice call" },
+        { image: mediaPair("hvisk", "safety-number"), label: "Safety number", alt: "Hvisk safety number verification" },
+        { image: mediaPair("hvisk", "search"), label: "Search", alt: "Hvisk search" },
+        { image: mediaPair("hvisk", "settings"), label: "Settings", alt: "Hvisk settings" },
       ],
     },
   },

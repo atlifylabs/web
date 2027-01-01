@@ -340,7 +340,7 @@ export default function App() {
                       <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 font-mono text-[11px] text-[var(--fg-muted)]">
                         <span>{p.platforms.join(" · ")}</span>
                         <span class="text-[var(--fg-secondary)] group-hover:text-[var(--fg-primary)]">
-                          {p.deviceShowcase || p.pairedShowcase
+                          {p.deviceShowcase || p.desktopShowcase
                             ? "Overview & screens →"
                             : "Overview →"}
                         </span>

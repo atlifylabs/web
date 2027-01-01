@@ -1,61 +1,15 @@
-import {
-  Badge,
-  CodeBlock,
-  DeviceFrame,
-  LogoMark,
-  useIsDark,
-} from "@atlify/ui";
+import { Badge, CodeBlock, LogoMark, useIsDark } from "@atlify/ui";
 import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 import {
   GITHUB_ORG,
-  type PairedThemeScreenshot,
   type Product,
   type ScreenshotItem,
 } from "../lib/catalog";
+import { DemoPlayer, Preview } from "./ProductMedia";
 
 interface AppPageProps {
   product: Product;
   onBack: (event: MouseEvent) => void;
-}
-
-function ThemedDesktopShowcase(props: {
-  pair: PairedThemeScreenshot;
-  onZoom: (shot: ScreenshotItem) => void;
-}) {
-  const isDark = useIsDark();
-  const activeShot = () => (isDark() ? props.pair.dark : props.pair.light);
-
-  return (
-    <section class="border-b border-[var(--border-hairline)] py-16 sm:py-20">
-      <div class="max-w-2xl">
-        <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-          Desktop Client
-        </div>
-        <h2 class="mt-1 text-2xl font-semibold tracking-tight">
-          Native GPUI, matched to your system
-        </h2>
-        <p class="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
-          Built in Rust with Zed GPUI for Windows, macOS, and Linux. Toggle the site theme
-          above to preview Light and Dark appearance.
-        </p>
-      </div>
-
-      <div class="mt-8">
-        <button
-          type="button"
-          onClick={() => props.onZoom(activeShot())}
-          class="group relative block w-full overflow-hidden rounded-xl bg-[var(--bg-canvas)] text-left ring-1 ring-black/8 shadow-[0_10px_34px_rgba(0,0,0,0.06)] transition-shadow hover:shadow-[0_14px_40px_rgba(0,0,0,0.1)] dark:ring-white/10 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]"
-        >
-          <img
-            src={activeShot().src}
-            alt={activeShot().alt}
-            loading="lazy"
-            class="block h-auto w-full"
-          />
-        </button>
-      </div>
-    </section>
-  );
 }
 
 export function AppPage(props: AppPageProps) {
@@ -63,8 +17,7 @@ export function AppPage(props: AppPageProps) {
   const [lightbox, setLightbox] = createSignal<ScreenshotItem | null>(null);
   const [showMoreScreens, setShowMoreScreens] = createSignal(false);
 
-  const resolveSrc = (shot: ScreenshotItem) =>
-    isDark() && shot.darkSrc ? shot.darkSrc : shot.src;
+  const theme = () => (isDark() ? "dark" : "light");
 
   createEffect(() => {
     // Reset expanded state when navigating between apps
@@ -202,54 +155,40 @@ export function AppPage(props: AppPageProps) {
             </Show>
           </div>
 
-          {/* Phone-Split Hero (e.g. Gnist live E-Ink demo) */}
-          <Show when={isSplitPhoneHero() && props.product.heroMedia}>
-            {(media) => (
-              <figure class="flex flex-col items-center md:col-span-5">
-                <DeviceFrame
-                  src={media().src}
-                  alt={media().alt}
-                  eager
-                  class="w-60 sm:w-64"
-                  onClick={() =>
-                    setLightbox({
-                      src: media().src,
-                      label: props.product.name,
-                      alt: media().alt,
-                    })
-                  }
-                />
-                <figcaption class="mt-3 max-w-xs text-center font-mono text-[11px] leading-relaxed text-[var(--fg-muted)]">
-                  {media().caption}
-                </figcaption>
-              </figure>
+          <Show when={props.product.heroMedia} keyed>
+            {(demo) => (
+              <DemoPlayer
+                name={props.product.name}
+                demo={demo}
+                theme={theme()}
+                paused={!!lightbox()}
+                onZoom={setLightbox}
+              />
             )}
           </Show>
         </div>
-
-        {/* Wide Hero Media (e.g. Skriv live CRDT draft sync) */}
-        <Show when={!isSplitPhoneHero() && props.product.heroMedia}>
-          {(media) => (
-            <figure class="mt-12">
-              <div class="overflow-hidden rounded-xl ring-1 ring-black/8 shadow-[0_12px_40px_rgba(0,0,0,0.08)] dark:ring-white/10 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
-                <img
-                  src={media().src}
-                  alt={media().alt}
-                  loading="eager"
-                  class="block w-full"
-                />
-              </div>
-              <figcaption class="mt-3 text-center font-mono text-xs text-[var(--fg-muted)]">
-                {media().caption}
-              </figcaption>
-            </figure>
-          )}
-        </Show>
       </section>
 
-      {/* Theme-Reactive Desktop Showcase */}
-      <Show when={props.product.pairedShowcase}>
-        {(pair) => <ThemedDesktopShowcase pair={pair()} onZoom={setLightbox} />}
+      <Show when={props.product.desktopShowcase}>
+        {(shot) => (
+          <section class="border-b border-[var(--border-hairline)] py-16 sm:py-20">
+            <div class="max-w-2xl">
+              <div class="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+                Desktop Client
+              </div>
+              <h2 class="mt-1 text-2xl font-semibold tracking-tight">
+                Native GPUI, matched to your system
+              </h2>
+              <p class="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+                Built in Rust with Zed GPUI for Windows, macOS, and Linux. Switch the site theme
+                to see the same conversation in light or dark mode.
+              </p>
+            </div>
+            <div class="mt-8">
+              <Preview desktop shot={shot()} theme={theme()} onZoom={setLightbox} />
+            </div>
+          </section>
+        )}
       </Show>
 
       {/* Editorial Wide Spotlights */}
@@ -259,18 +198,7 @@ export function AppPage(props: AppPageProps) {
             <For each={props.product.spotlights}>
               {(spot) => (
                 <article class="flex flex-col">
-                  <button
-                    type="button"
-                    onClick={() => setLightbox(spot.shot)}
-                    class="overflow-hidden rounded-xl ring-1 ring-black/8 shadow-[0_8px_28px_rgba(0,0,0,0.06)] transition-shadow hover:shadow-[0_12px_36px_rgba(0,0,0,0.1)] dark:ring-white/10 dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
-                  >
-                    <img
-                      src={resolveSrc(spot.shot)}
-                      alt={spot.shot.alt}
-                      loading="lazy"
-                      class="block h-auto w-full scale-[1.003]"
-                    />
-                  </button>
+                  <Preview desktop shot={spot.shot} theme={theme()} onZoom={setLightbox} />
                   <h3 class="mt-4 text-base font-semibold tracking-tight">{spot.title}</h3>
                   <p class="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
                     {spot.description}
@@ -300,11 +228,11 @@ export function AppPage(props: AppPageProps) {
               <For each={showcase().featured}>
                 {(shot) => (
                   <figure class="flex flex-col items-center text-center">
-                    <DeviceFrame
-                      src={resolveSrc(shot)}
-                      alt={shot.alt}
+                    <Preview
+                      shot={shot}
+                      theme={theme()}
                       class="w-56 sm:w-full sm:max-w-[230px]"
-                      onClick={() => setLightbox(shot)}
+                      onZoom={setLightbox}
                     />
                     <figcaption class="mt-4 max-w-[230px]">
                       <div class="text-sm font-medium">{shot.label}</div>
@@ -325,6 +253,7 @@ export function AppPage(props: AppPageProps) {
               <div class="mt-12 text-center">
                 <button
                   type="button"
+                  aria-expanded={showMoreScreens()}
                   onClick={() => setShowMoreScreens((v) => !v)}
                   class="inline-flex items-center gap-2 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 font-mono text-xs text-[var(--fg-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
                 >
@@ -340,11 +269,11 @@ export function AppPage(props: AppPageProps) {
                     <For each={showcase().extra}>
                       {(shot) => (
                         <figure class="flex flex-col items-center text-center">
-                          <DeviceFrame
-                            src={resolveSrc(shot)}
-                            alt={shot.alt}
+                          <Preview
+                            shot={shot}
+                            theme={theme()}
                             class="w-full max-w-[180px]"
-                            onClick={() => setLightbox(shot)}
+                            onZoom={setLightbox}
                           />
                           <figcaption class="mt-2.5 font-mono text-[11px] text-[var(--fg-secondary)]">
                             {shot.label}
@@ -470,11 +399,15 @@ export function AppPage(props: AppPageProps) {
                   Close
                 </button>
               </div>
-              <img
-                src={resolveSrc(active())}
-                alt={active().alt}
-                class="max-h-[calc(96dvh-4rem)] max-w-full rounded object-contain"
-              />
+              <Show when={active().image[theme()]} keyed>
+                {(src) => (
+                  <img
+                    src={src}
+                    alt={active().alt}
+                    class="max-h-[calc(96dvh-4rem)] max-w-full rounded object-contain"
+                  />
+                )}
+              </Show>
             </div>
           )}
         </Show>

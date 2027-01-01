@@ -40,6 +40,14 @@ Deploy production updates to [atlify.com](https://atlify.com):
 vercel deploy --prod
 ```
 
+## Product screenshots and demos
+
+Capture the same screen with the app set to Light and Dark. Use sample data, hide system bars and notifications, and check that text, controls and QR codes are readable. Store each pair in `public/media/<app>/` as `<screen>-light.png` and `<screen>-dark.png`. Reference it with `mediaPair("app", "screen")` in `src/lib/catalog.ts`. The catalog also specifies the phone and desktop capture sizes.
+
+A demo uses the same pairs for each frame. Put a representative still first for reduced motion. Set each frame's duration in milliseconds and use the same draft on both devices for sync demos. Run `npm test` to check the PNGs, then switch themes during playback and while a preview is enlarged. Check both mobile and desktop widths.
+
+These captures use the native demo views from [Skriv](https://github.com/atlifylabs/skriv/tree/9856f9f2c117de23cdd3a7e910bd208502b1007b) and [Gnist](https://github.com/atlifylabs/gnist/tree/d7eba5aad9c1da0cd71c75ddc28162b8214f1298) (Apache-2.0) and [Hvisk](https://github.com/atlifylabs/hvisk/tree/d4f1cb6f5e23aef55cab648c19588d313adc5274) (GPL-3.0). The phone captures came from a Mudita Kompakt. Skriv Desktop ran in a separate Linux session.
+
 ## Using `@atlify/ui`
 
 `packages/ui` mirrors `atlify-gpui` (desktop), `com.atlify:ui` (Android), and `AtlifyKit` (Apple) for the web platform. Import design tokens and primitives directly:
