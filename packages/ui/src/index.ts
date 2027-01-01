@@ -8,6 +8,7 @@ export { LogoMark, type AtlifyMarkKind } from "./LogoMark";
 export { ThemeToggle, useIsDark, type ThemeMode } from "./ThemeToggle";
 export {
   CodeBlock,
+  createClipboard,
   DeviceFrame,
   SectionHeader,
   SegmentedControl,

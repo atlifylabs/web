@@ -1,4 +1,4 @@
-import { For, Show, createSignal, type JSX } from "solid-js";
+import { For, Show, createSignal, onCleanup, type JSX } from "solid-js";
 
 export function StatusPill(props: {
   label: string;
@@ -76,28 +76,51 @@ export function SegmentedControl<T extends string>(props: {
   );
 }
 
-export function CodeBlock(props: { code: string; label?: string }) {
-  const [copied, setCopied] = createSignal(false);
+export function createClipboard() {
+  const [copied, setCopied] = createSignal<string | null>(null);
+  const [failed, setFailed] = createSignal(false);
+  let timer: number | undefined;
+  let attempt = 0;
+  onCleanup(() => {
+    attempt++;
+    window.clearTimeout(timer);
+  });
 
-  const copy = () => {
-    navigator.clipboard?.writeText(props.code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+  const copy = async (value: string) => {
+    const id = ++attempt;
+    window.clearTimeout(timer);
+    setCopied(null);
+    setFailed(false);
+    try {
+      await navigator.clipboard.writeText(value);
+      if (id !== attempt) return;
+      setCopied(value);
+      timer = window.setTimeout(() => setCopied(null), 1600);
+    } catch {
+      if (id === attempt) {
+        setFailed(true);
+        timer = window.setTimeout(() => setFailed(false), 6000);
+      }
+    }
   };
+  return { copy, copied, failed };
+}
 
+export function CodeBlock(props: { code: string; label?: string }) {
+  const { copy, copied, failed } = createClipboard();
   return (
     <div class="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
       <div class="flex items-center justify-between border-b border-[var(--border-hairline)] px-3.5 py-2 font-mono text-[11px] text-[var(--fg-muted)]">
         <span>{props.label ?? "shell"}</span>
         <button
           type="button"
-          onClick={copy}
+          onClick={() => copy(props.code)}
           aria-label={copied() ? "Copied to clipboard" : "Copy to clipboard"}
           title={copied() ? "Copied" : "Copy"}
           class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--fg-primary)]"
         >
           <Show
-            when={copied()}
+            when={copied() === props.code}
             fallback={
               <svg
                 viewBox="0 0 24 24"
@@ -129,7 +152,10 @@ export function CodeBlock(props: { code: string; label?: string }) {
           </Show>
         </button>
       </div>
-      <pre class="whitespace-pre-wrap break-words p-4 font-mono text-xs leading-relaxed text-[var(--fg-primary)]">
+      <Show when={failed()}>
+        <p class="px-4 pt-3 text-xs" role="status">Clipboard unavailable. Select the code below to copy it.</p>
+      </Show>
+      <pre class="whitespace-pre-wrap break-words [overflow-wrap:anywhere] p-4 font-mono text-xs leading-relaxed text-[var(--fg-primary)]">
         <code>{props.code}</code>
       </pre>
     </div>

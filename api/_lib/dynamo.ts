@@ -2,7 +2,7 @@ import {
   DynamoDBClient,
   GetItemCommand,
   PutItemCommand,
-  ScanCommand,
+  paginateScan,
 } from "@aws-sdk/client-dynamodb";
 import type { NodeSnapshot, SeriesPoint } from "./types.js";
 
@@ -133,48 +133,46 @@ export async function putNodeSnapshot(
   let existing24h: SeriesPoint[] = [];
   let finalSnapshot = snapshot;
 
-  try {
-    const existing = await client.send(
-      new GetItemCommand({
-        TableName: tableName,
-        Key: { region: { S: region } },
-        ProjectionExpression: needsSeriesMerge
-          ? "uptime_days, series_24h, payload"
-          : "uptime_days, series_24h",
-      }),
-    );
+  // A failed read must not overwrite existing history with one sample.
+  const existing = await client.send(
+    new GetItemCommand({
+      TableName: tableName,
+      Key: { region: { S: region } },
+      ConsistentRead: true,
+      ProjectionExpression: needsSeriesMerge
+        ? "uptime_days, series_24h, payload"
+        : "uptime_days, series_24h",
+    }),
+  );
 
-    if (existing.Item?.uptime_days?.S) {
-      try {
-        uptimeDays = JSON.parse(existing.Item.uptime_days.S) as UptimeDayCounts;
-      } catch {
-        uptimeDays = {};
-      }
+  if (existing.Item?.uptime_days?.S) {
+    try {
+      uptimeDays = JSON.parse(existing.Item.uptime_days.S) as UptimeDayCounts;
+    } catch {
+      uptimeDays = {};
     }
+  }
 
-    if (existing.Item?.series_24h?.S) {
-      try {
-        existing24h = JSON.parse(existing.Item.series_24h.S) as SeriesPoint[];
-      } catch {
-        existing24h = [];
-      }
+  if (existing.Item?.series_24h?.S) {
+    try {
+      existing24h = JSON.parse(existing.Item.series_24h.S) as SeriesPoint[];
+    } catch {
+      existing24h = [];
     }
+  }
 
-    if (needsSeriesMerge && existing.Item?.payload?.S) {
-      try {
-        const prev = JSON.parse(existing.Item.payload.S) as NodeSnapshot;
-        if (Array.isArray(prev.series) && prev.series.length > 0) {
-          finalSnapshot = {
-            ...snapshot,
-            series: mergeSeries(prev.series, snapshot.series),
-          };
-        }
-      } catch {
-        // ignore corrupted prior payload
+  if (needsSeriesMerge && existing.Item?.payload?.S) {
+    try {
+      const prev = JSON.parse(existing.Item.payload.S) as NodeSnapshot;
+      if (Array.isArray(prev.series) && prev.series.length > 0) {
+        finalSnapshot = {
+          ...snapshot,
+          series: mergeSeries(prev.series, snapshot.series),
+        };
       }
+    } catch {
+      // ignore corrupted prior payload
     }
-  } catch {
-    // Proceed with fresh write if GetItem fails transiently
   }
 
   const series24h = mergeSeries24h(existing24h, finalSnapshot.series);
@@ -209,19 +207,18 @@ export interface AlertStateRecord {
 const ALERT_META_KEY = "_alerts_meta";
 
 export async function getAlertState(): Promise<AlertStateRecord | null> {
-  try {
-    const res = await getClient().send(
-      new GetItemCommand({
-        TableName: getTableName(),
-        Key: { region: { S: ALERT_META_KEY } },
-      }),
-    );
-    const activeKey = res.Item?.active_key?.S ?? "";
-    const lastSentAt = Number(res.Item?.last_sent_at?.N ?? 0);
-    return { activeKey, lastSentAt };
-  } catch {
-    return null;
-  }
+  const res = await getClient().send(
+    new GetItemCommand({
+      TableName: getTableName(),
+      Key: { region: { S: ALERT_META_KEY } },
+      ConsistentRead: true,
+    }),
+  );
+  if (!res.Item) return null;
+  return {
+    activeKey: res.Item.active_key?.S ?? "",
+    lastSentAt: Number(res.Item.last_sent_at?.N ?? 0),
+  };
 }
 
 export async function putAlertState(state: AlertStateRecord): Promise<void> {
@@ -247,40 +244,37 @@ export interface StoredNodeRecord {
 
 export async function scanNodeSnapshots(): Promise<StoredNodeRecord[]> {
   const client = getClient();
-  const res = await client.send(
-    new ScanCommand({
-      TableName: getTableName(),
-      Limit: 32,
-    }),
-  );
+  const pages = paginateScan({ client, pageSize: 32 }, { TableName: getTableName() });
   const out: StoredNodeRecord[] = [];
-  for (const item of res.Items ?? []) {
-    const region = item.region?.S;
-    if (!region || region.startsWith("_")) continue;
-    const payload = item.payload?.S;
-    const receivedAt = Number(item.received_at?.N ?? 0);
-    if (!payload) continue;
-    let uptimeDays: UptimeDayCounts = {};
-    if (item.uptime_days?.S) {
-      try {
-        uptimeDays = JSON.parse(item.uptime_days.S) as UptimeDayCounts;
-      } catch {
-        uptimeDays = {};
+  for await (const page of pages) {
+    for (const item of page.Items ?? []) {
+      const region = item.region?.S;
+      if (!region || region.startsWith("_")) continue;
+      const payload = item.payload?.S;
+      const receivedAt = Number(item.received_at?.N ?? 0);
+      if (!payload) continue;
+      let uptimeDays: UptimeDayCounts = {};
+      if (item.uptime_days?.S) {
+        try {
+          uptimeDays = JSON.parse(item.uptime_days.S) as UptimeDayCounts;
+        } catch {
+          uptimeDays = {};
+        }
       }
-    }
-    let series24h: SeriesPoint[] = [];
-    if (item.series_24h?.S) {
-      try {
-        series24h = JSON.parse(item.series_24h.S) as SeriesPoint[];
-      } catch {
-        series24h = [];
+      let series24h: SeriesPoint[] = [];
+      if (item.series_24h?.S) {
+        try {
+          series24h = JSON.parse(item.series_24h.S) as SeriesPoint[];
+        } catch {
+          series24h = [];
+        }
       }
-    }
-    try {
-      const snapshot = JSON.parse(payload) as NodeSnapshot;
-      out.push({ region, receivedAt, snapshot, uptimeDays, series24h });
-    } catch {
-      // skip corrupted record
+      try {
+        const snapshot = JSON.parse(payload) as NodeSnapshot;
+        out.push({ region, receivedAt, snapshot, uptimeDays, series24h });
+      } catch {
+        // skip corrupted record
+      }
     }
   }
   return out;

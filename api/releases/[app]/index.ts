@@ -1,39 +1,7 @@
-const ALLOWED_SLUGS = new Set([
-  "skriv",
-  "tavle",
-  "lytt",
-  "heim",
-  "gnist",
-  "hvisk",
-  "kilde",
-  "ark",
-  "hvelv",
-  "brev",
-  "tid",
-  "folk",
-  "glimt",
-  "bil",
-]);
+import { releaseRedirect } from "../../../shared/release-route.js";
 
 export function GET(request: Request) {
-  const url = new URL(request.url);
-  const parts = url.pathname.split("/").filter(Boolean);
-  const slug = (parts[parts.length - 1] || "").toLowerCase();
-
-  if (!ALLOWED_SLUGS.has(slug)) {
-    return new Response(JSON.stringify({ error: "Unknown Atlify app" }), {
-      status: 404,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: `https://github.com/atlifylabs/${slug}/releases/latest`,
-      "Cache-Control": "public, max-age=300",
-    },
-  });
+  return releaseRedirect(request, false);
 }
 
 export const HEAD = GET;

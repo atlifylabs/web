@@ -34,7 +34,13 @@ export function ThemeToggle() {
   const [mode, setMode] = createSignal<ThemeMode>("system");
 
   onMount(() => {
-    const saved = (localStorage.getItem("atlify-theme") as ThemeMode) || "system";
+    let saved: ThemeMode = "system";
+    try {
+      const preference = localStorage.getItem("atlify-theme");
+      if (preference === "light" || preference === "dark") saved = preference;
+    } catch {
+      // Storage may be disabled. System settings still work.
+    }
     setMode(saved);
     applyTheme(saved);
 
@@ -50,7 +56,11 @@ export function ThemeToggle() {
     const order: ThemeMode[] = ["system", "light", "dark"];
     const next = order[(order.indexOf(mode()) + 1) % order.length];
     setMode(next);
-    localStorage.setItem("atlify-theme", next);
+    try {
+      localStorage.setItem("atlify-theme", next);
+    } catch {
+      // Keep the current session responsive when storage is unavailable.
+    }
     applyTheme(next);
   };
 

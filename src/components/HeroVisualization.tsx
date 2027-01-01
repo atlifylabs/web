@@ -1,5 +1,5 @@
 import { useIsDark } from "@atlify/ui";
-import { onCleanup, onMount } from "solid-js";
+import { createEffect, onCleanup, onMount } from "solid-js";
 
 interface Palette {
   dark: boolean;
@@ -99,18 +99,26 @@ export function HeroVisualization() {
       pointer.x = e.clientX - rect.left;
       pointer.y = e.clientY - rect.top;
       pointer.active = true;
+      schedule();
     };
     const onLeave = () => {
       pointer.active = false;
+      schedule();
     };
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerleave", onLeave);
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let rafId = 0;
+    let visible = false;
+    const schedule = () => {
+      if (visible && !rafId) rafId = requestAnimationFrame(draw);
+    };
     const start = performance.now();
 
     const draw = (now: number) => {
+      rafId = 0;
+      if (!visible) return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width >= 20 && rect.height >= 20) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -128,12 +136,29 @@ export function HeroVisualization() {
         renderScene(ctx, rect.width, rect.height, t, pointer, p, hexInner, hexOuter);
         ctx.restore();
       }
-      rafId = requestAnimationFrame(draw);
+      if (!reducedMotion.matches) schedule();
     };
 
-    rafId = requestAnimationFrame(draw);
+    const intersection = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    });
+    intersection.observe(canvas);
+    const size = new ResizeObserver(schedule);
+    size.observe(canvas);
+    reducedMotion.addEventListener("change", schedule);
+    document.fonts.addEventListener("loadingdone", schedule);
+    createEffect(() => {
+      isDark();
+      schedule();
+    });
     onCleanup(() => {
+      visible = false;
       cancelAnimationFrame(rafId);
+      intersection.disconnect();
+      size.disconnect();
+      reducedMotion.removeEventListener("change", schedule);
+      document.fonts.removeEventListener("loadingdone", schedule);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
     });
@@ -141,7 +166,7 @@ export function HeroVisualization() {
 
   return (
     <div
-      class="relative h-[400px] w-full sm:h-[460px]"
+      class="relative h-[310px] w-full sm:h-[460px]"
       style={{
         "mask-image":
           "radial-gradient(ellipse 78% 76% at 50% 50%, black 58%, rgba(0, 0, 0, 0.72) 78%, transparent 100%)",

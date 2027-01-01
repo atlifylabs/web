@@ -23,7 +23,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const raw = await request.text();
-  if (raw.length === 0 || raw.length > MAX_BODY_BYTES) {
+  if (raw.length === 0 || Buffer.byteLength(raw) > MAX_BODY_BYTES) {
     return Response.json({ error: "invalid payload size" }, { status: 413 });
   }
 
@@ -37,10 +37,14 @@ export async function POST(request: Request): Promise<Response> {
   if (!body || typeof body.region !== "string" || !REGION_RE.test(body.region)) {
     return Response.json({ error: "invalid region" }, { status: 400 });
   }
-  if (!body.relay || !body.quota || !body.host || !Array.isArray(body.series)) {
+  if (!body.relay || !body.quota || !body.host || !body.tls || !Array.isArray(body.series)) {
     return Response.json({ error: "incomplete snapshot" }, { status: 400 });
   }
 
-  await putNodeSnapshot(body.region, body);
+  try {
+    await putNodeSnapshot(body.region, body);
+  } catch {
+    return Response.json({ error: "Metrics storage unavailable" }, { status: 503 });
+  }
   return Response.json({ ok: true, region: body.region });
 }

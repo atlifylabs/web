@@ -1,42 +1,6 @@
-import { scanNodeSnapshots, type UptimeDayCounts } from "./dynamo.js";
-import type { DailyHistoryRow, FleetSnapshot, NodeSnapshot, UptimeDay } from "./types.js";
-
-function buildUptimeStrip(
-  uptimeDays: UptimeDayCounts,
-  dailyHistory: DailyHistoryRow[],
-  isCurrentlyOperational: boolean,
-): UptimeDay[] {
-  const historyDates = new Set(dailyHistory.map((r) => r.date));
-  const now = new Date();
-  const todayUtc = now.toISOString().slice(0, 10);
-  const days: UptimeDay[] = [];
-
-  for (let offset = 29; offset >= 0; offset--) {
-    const d = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - offset),
-    );
-    const date = d.toISOString().slice(0, 10);
-    const rec = uptimeDays[date];
-    if (rec && rec.total > 0) {
-      days.push({
-        date,
-        ok: rec.ok,
-        total: rec.total,
-        pct: Number(((rec.ok / rec.total) * 100).toFixed(2)),
-      });
-    } else if (historyDates.has(date) || (date === todayUtc && isCurrentlyOperational)) {
-      days.push({
-        date,
-        ok: 1,
-        total: 1,
-        pct: 100,
-      });
-    } else {
-      days.push({ date, ok: 0, total: 0, pct: null });
-    }
-  }
-  return days;
-}
+import { scanNodeSnapshots } from "./dynamo.js";
+import type { FleetSnapshot, NodeSnapshot } from "./types.js";
+import { buildUptimeStrip } from "../../shared/health.js";
 
 const STALE_AFTER_MS = 90_000;
 
@@ -137,34 +101,28 @@ export async function collectFleetSnapshot(): Promise<FleetSnapshot> {
     byRegion.set(r, emptyPlaceholder(r));
   }
 
-  try {
-    const records = await scanNodeSnapshots();
-    for (const rec of records) {
-      const meta = REGION_META[rec.region] ?? {
-        label: rec.region,
-        location: rec.region,
-        hostname: rec.snapshot.hostname || `relay-${rec.region}.atlify.com`,
-        order: 99,
-      };
-      const ageMs = now - rec.receivedAt;
-      const stale = ageMs > STALE_AFTER_MS;
-      byRegion.set(rec.region, {
-        ...rec.snapshot,
-        label: meta.label,
-        location: meta.location,
-        status: stale ? "unreachable" : rec.snapshot.status,
-        probe_ms: rec.snapshot.probe_ms ?? null,
-        error: stale ? `Last heartbeat ${Math.round(ageMs / 1000)}s ago` : undefined,
-        series_24h: rec.series24h.length > 0 ? rec.series24h : rec.snapshot.series,
-        uptime_days: buildUptimeStrip(
-          rec.uptimeDays,
-          rec.snapshot.daily_history ?? [],
-          !stale && rec.snapshot.status === "operational",
-        ),
-      });
-    }
-  } catch {
-    // Return placeholders if DynamoDB is temporarily unreachable
+  const records = await scanNodeSnapshots();
+  // An empty table (or metadata alone) says nothing about reachability.
+  if (records.length === 0) throw new Error("No relay measurements available");
+  for (const rec of records) {
+    const meta = REGION_META[rec.region] ?? {
+      label: rec.region,
+      location: rec.region,
+      hostname: rec.snapshot.hostname || `relay-${rec.region}.atlify.com`,
+      order: 99,
+    };
+    const ageMs = now - rec.receivedAt;
+    const stale = ageMs > STALE_AFTER_MS;
+    byRegion.set(rec.region, {
+      ...rec.snapshot,
+      label: meta.label,
+      location: meta.location,
+      status: stale ? "unreachable" : rec.snapshot.status,
+      probe_ms: rec.snapshot.probe_ms ?? null,
+      error: stale ? `Last heartbeat ${Math.round(ageMs / 1000)}s ago` : undefined,
+      series_24h: rec.series24h.length > 0 ? rec.series24h : rec.snapshot.series,
+      uptime_days: buildUptimeStrip(rec.uptimeDays),
+    });
   }
 
   const nodes = Array.from(byRegion.values()).sort(

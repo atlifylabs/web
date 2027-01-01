@@ -31,11 +31,11 @@ const PRINCIPLES = [
   ],
   [
     "Optional home node",
-    "Run Heim on a Raspberry Pi or Lightsail box so devices catch up while others sleep.",
+    "Run Heim on your own hardware to store encrypted data from compatible clients.",
   ],
   [
     "Open and verifiable",
-    "Apache-2.0 libraries, minisign releases, zero accounts, and zero telemetry.",
+    "Inspect the source and check each download against its published SHA-256 checksum.",
   ],
 ] as const;
 
@@ -49,9 +49,34 @@ export default function App() {
     normalizePath(window.location.pathname),
   );
 
+  const [menuOpen, setMenuOpen] = createSignal(false);
+  let menuButton!: HTMLButtonElement;
+  let header!: HTMLElement;
+  createEffect(() => {
+    if (!menuOpen()) return;
+    const dismiss = (event: Event) => {
+      if (!header.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButton.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    onCleanup(() => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    });
+  });
+
   const navigate = (path: string) => {
+    setMenuOpen(false);
     const next = normalizePath(path);
-    if (next !== pathname()) {
+    if (next !== pathname() || window.location.hash) {
       window.history.pushState({}, "", next);
       setPathname(next);
     }
@@ -59,7 +84,10 @@ export default function App() {
   };
 
   createEffect(() => {
-    const onPop = () => setPathname(normalizePath(window.location.pathname));
+    const onPop = () => {
+      setMenuOpen(false);
+      setPathname(normalizePath(window.location.pathname));
+    };
     window.addEventListener("popstate", onPop);
     onCleanup(() => window.removeEventListener("popstate", onPop));
   });
@@ -68,7 +96,7 @@ export default function App() {
 
   const activeProduct = createMemo(() => {
     const slug = pathname().slice(1) as ProductSlug;
-    return slug in PRODUCT_BY_SLUG ? PRODUCT_BY_SLUG[slug] : null;
+    return Object.hasOwn(PRODUCT_BY_SLUG, slug) ? PRODUCT_BY_SLUG[slug] : null;
   });
 
   createEffect(() => {
@@ -80,7 +108,19 @@ export default function App() {
     document.title = product ? `${product.name} | Atlify` : "Atlify";
   });
 
+  // Let the browser open a new tab or window for modified clicks.
+  const isPlainClick = (e: MouseEvent) =>
+    e.button === 0 && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+
+  const goToPage = (path: string) => (e: MouseEvent) => {
+    if (!isPlainClick(e)) return;
+    e.preventDefault();
+    navigate(path);
+  };
+
   const goHomeSection = (hash: string) => (e: MouseEvent) => {
+    if (!isPlainClick(e)) return;
+    setMenuOpen(false);
     if (pathname() !== "/") {
       e.preventDefault();
       window.history.pushState({}, "", `/${hash}`);
@@ -95,21 +135,33 @@ export default function App() {
   return (
     <div class="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--fg-primary)]">
       {/* Top Navigation */}
-      <header class="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-sm">
-        <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+      <header ref={header} class="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-sm">
+        <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
           <a
             href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/");
-            }}
+            onClick={goToPage("/")}
             class="flex items-center gap-2.5"
           >
             <LogoMark kind="atlify" class="h-6 w-6" />
             <span class="text-sm font-semibold tracking-tight">Atlify</span>
           </a>
 
-          <nav class="hidden items-center gap-6 text-sm text-[var(--fg-secondary)] sm:flex">
+          <button
+            ref={menuButton}
+            type="button"
+            aria-label="Navigation"
+            aria-controls="site-nav"
+            aria-expanded={menuOpen()}
+            onClick={() => setMenuOpen(!menuOpen())}
+            class="order-last ml-1 inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md md:hidden"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+              <path d={menuOpen() ? "M5 5l14 14M19 5 5 19" : "M3 6h18M3 12h18M3 18h18"} />
+            </svg>
+          </button>
+          <nav id="site-nav" aria-label="Primary"
+            class={`${menuOpen() ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-6 py-2 text-sm text-[var(--fg-secondary)] md:static md:flex md:flex-row md:items-center md:gap-6 md:border-0 md:bg-transparent md:p-0`}
+          >
             <a
               href="/#apps"
               onClick={goHomeSection("#apps")}
@@ -133,20 +185,17 @@ export default function App() {
             </a>
             <a
               href="/status"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate("/status");
-              }}
+              aria-current={isStatusPage() ? "page" : undefined}
+              onClick={goToPage("/status")}
               class={`inline-flex items-center gap-1.5 hover:text-[var(--fg-primary)] ${
                 isStatusPage() ? "font-medium text-[var(--fg-primary)]" : ""
               }`}
             >
-              <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
               <span>Status</span>
             </a>
           </nav>
 
-          <div class="flex items-center gap-2">
+          <div class="ml-auto flex items-center gap-2 md:ml-0">
             <ThemeToggle />
             <a
               href="https://x.com/atlify"
@@ -154,7 +203,7 @@ export default function App() {
               rel="noreferrer"
               aria-label="Atlify on X"
               title="@atlify on X"
-              class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--fg-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
+              class="hidden h-8 w-8 items-center sm:inline-flex justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--fg-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -169,7 +218,7 @@ export default function App() {
               <svg viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true">
                 <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
               </svg>
-              <span>GitHub</span>
+              <span class="sr-only sm:not-sr-only">GitHub</span>
             </a>
           </div>
         </div>
@@ -184,18 +233,17 @@ export default function App() {
               <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                 <div class="lg:col-span-6">
                   <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs text-[var(--fg-secondary)]">
-                    <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
-                    <span>iroh 1.7 p2p · pure rust · zero accounts</span>
+                    <span>Open source · Local-first · Peer-to-peer</span>
                   </div>
 
-                  <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+                  <h1 class="text-[clamp(1.75rem,9vw,2.25rem)] font-semibold leading-tight tracking-tight text-balance sm:text-5xl">
                     The interconnected OS for humans.
                   </h1>
 
                   <p class="mt-5 max-w-xl text-base leading-relaxed text-[var(--fg-secondary)]">
-                    Calm, open-source software written in Rust for E-Ink phones, fast native desktops,
-                    mobile devices, and your own always-on home node. Pair once by QR code so your
-                    messages, audio queues, boards, and keys stay in sync directly over encrypted QUIC.
+                    Write messages on your Kompakt, pick up a playlist on your desktop, or
+                    share a board with your team. Skriv, Lytt, and Tavle sync directly between
+                    devices over encrypted connections.
                   </p>
 
                   <div class="mt-8 flex flex-wrap items-center gap-3">
@@ -215,14 +263,10 @@ export default function App() {
                     </a>
                     <a
                       href="/status"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigate("/status");
-                      }}
+                      onClick={goToPage("/status")}
                       class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-[var(--border-hairline)] px-4 font-mono text-xs text-[var(--fg-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
                     >
-                      <span class="h-2 w-2 rounded-full bg-[var(--accent-green)]" />
-                      <span>Status</span>
+                      <span>Relay status</span>
                     </a>
                   </div>
                 </div>
@@ -266,10 +310,7 @@ export default function App() {
                   {(p) => (
                     <a
                       href={`/${p.slug}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigate(`/${p.slug}`);
-                      }}
+                      onClick={goToPage(`/${p.slug}`)}
                       class="group flex flex-col justify-between rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)]/50"
                     >
                       <div>
@@ -319,7 +360,7 @@ export default function App() {
                 One foundation across desktop, E-Ink, Android, iOS, and home nodes.
               </h2>
               <p class="mt-2 max-w-2xl text-sm text-[var(--fg-secondary)]">
-                Every Atlify app shares the same transport, identity, sync, and UI primitives. Local
+                These libraries provide transport, identity, sync, and UI components. Local
                 and CI Rust builds share compiled artifacts through{" "}
                 <code class="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs">
                   mr-boxington
@@ -369,8 +410,8 @@ export default function App() {
                 </a>
               </div>
 
-              <div class="mt-8 overflow-x-auto rounded-lg border border-[var(--border-hairline)]">
-                <table class="w-full border-collapse text-left text-sm">
+              <div class="mt-8 rounded-lg border border-[var(--border-hairline)]">
+                <table class="roadmap w-full border-collapse text-left text-sm">
                   <thead>
                     <tr class="border-b border-[var(--border-hairline)] bg-[var(--bg-sidebar)] font-mono text-xs text-[var(--fg-muted)]">
                       <th class="px-4 py-2.5 font-medium">Name</th>
@@ -382,17 +423,13 @@ export default function App() {
                     <For each={FUTURE_PRODUCTS}>
                       {(row) => (
                         <tr
-                          onClick={() => navigate(`/${row.slug}`)}
+                          onClick={goToPage(`/${row.slug}`)}
                           class="cursor-pointer hover:bg-[var(--bg-surface)]/60"
                         >
                           <td class="whitespace-nowrap px-4 py-3 font-mono text-sm font-medium">
                             <a
                               href={`/${row.slug}`}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                navigate(`/${row.slug}`);
-                              }}
+                              onClick={goToPage(`/${row.slug}`)}
                               class="hover:underline"
                             >
                               {row.slug}
@@ -421,25 +458,22 @@ export default function App() {
           <StatusPage />
         </Match>
         <Match when={activeProduct()}>
-          {(product) => <AppPage product={product()} onNavigate={navigate} />}
+          {(product) => <AppPage product={product()} onBack={goHomeSection("#apps")} />}
         </Match>
       </Switch>
       </div>
 
       {/* Footer */}
       <footer class="mt-auto border-t border-[var(--border-hairline)] bg-[var(--bg-sidebar)]">
-        <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-[var(--fg-muted)] sm:flex-row sm:items-center">
+        <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-[var(--fg-muted)] lg:flex-row lg:items-center">
           <div class="flex items-center gap-2">
             <LogoMark kind="atlify" class="h-4 w-4 text-[var(--fg-primary)]" />
-            <span>Atlify · Open source under Apache-2.0 · Zero telemetry</span>
+            <span>Atlify · Open source · Apache-2.0 and GPL-3.0</span>
           </div>
-          <div class="flex items-center gap-5 font-mono">
+          <div class="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 font-mono">
             <a
               href="/status"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate("/status");
-              }}
+              onClick={goToPage("/status")}
               class="hover:text-[var(--fg-primary)]"
             >
               atlify.com/status

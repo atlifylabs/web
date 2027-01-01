@@ -15,7 +15,7 @@ import {
 
 interface AppPageProps {
   product: Product;
-  onNavigate: (path: string) => void;
+  onBack: (event: MouseEvent) => void;
 }
 
 function ThemedDesktopShowcase(props: {
@@ -47,18 +47,10 @@ function ThemedDesktopShowcase(props: {
           class="group relative block w-full overflow-hidden rounded-xl bg-[var(--bg-canvas)] text-left ring-1 ring-black/8 shadow-[0_10px_34px_rgba(0,0,0,0.06)] transition-shadow hover:shadow-[0_14px_40px_rgba(0,0,0,0.1)] dark:ring-white/10 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]"
         >
           <img
-            src={props.pair.light.src}
-            alt={props.pair.light.alt}
-            class={`block h-auto w-full scale-[1.003] transition-opacity duration-300 ${
-              isDark() ? "opacity-0" : "opacity-100"
-            }`}
-          />
-          <img
-            src={props.pair.dark.src}
-            alt={props.pair.dark.alt}
-            class={`absolute inset-0 block h-auto w-full scale-[1.003] transition-opacity duration-300 ${
-              isDark() ? "opacity-100" : "opacity-0"
-            }`}
+            src={activeShot().src}
+            alt={activeShot().alt}
+            loading="lazy"
+            class="block h-auto w-full"
           />
         </button>
       </div>
@@ -78,17 +70,15 @@ export function AppPage(props: AppPageProps) {
     // Reset expanded state when navigating between apps
     void props.product.slug;
     setShowMoreScreens(false);
+    setLightbox(null);
   });
 
+  let dialog!: HTMLDialogElement;
   createEffect(() => {
-    const active = lightbox();
-    if (!active) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightbox(null);
-    };
-    window.addEventListener("keydown", onKey);
-    onCleanup(() => window.removeEventListener("keydown", onKey));
+    if (lightbox()) dialog.showModal();
+    else dialog.close();
   });
+  onCleanup(() => dialog.close());
 
   const isSplitPhoneHero = () => props.product.heroMedia?.kind === "phone";
 
@@ -97,11 +87,8 @@ export function AppPage(props: AppPageProps) {
       {/* Hero */}
       <section class="border-b border-[var(--border-hairline)] py-14 sm:py-20">
         <a
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            props.onNavigate("/");
-          }}
+          href="/#apps"
+          onClick={props.onBack}
           class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
         >
           <span aria-hidden="true">←</span>
@@ -152,7 +139,7 @@ export function AppPage(props: AppPageProps) {
                     <Badge>{props.product.status}</Badge>
                     <Badge>{props.product.license}</Badge>
                     <span class="font-mono text-xs text-[var(--fg-muted)]">
-                      {props.product.platforms.join(" · ")}
+                      {props.product.platforms.map(p => p.replaceAll(" ", "\u00a0")).join(" · ")}
                     </span>
                   </div>
                 </div>
@@ -188,7 +175,7 @@ export function AppPage(props: AppPageProps) {
                           class="inline-flex h-9 cursor-pointer items-center rounded-md bg-[var(--fg-primary)] px-4 text-xs font-medium text-[var(--bg-canvas)] transition-opacity hover:opacity-85"
                         >
                           {props.product.latestRelease
-                            ? `Latest release (${props.product.latestRelease.version}) ↗`
+                            ? "Downloads ↗"
                             : "Latest release ↗"}
                         </a>
                       )}
@@ -408,9 +395,7 @@ export function AppPage(props: AppPageProps) {
                 </h2>
                 <div class="mt-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--fg-secondary)]">
                   <p>
-                    {props.product.name} is on the roadmap and will share the Atlify Rust SDK,
-                    Android Compose library, Apple SwiftUI kit, and optional Heim home-node
-                    replication.
+                    {props.product.name} is a proposed project. Features and target platforms may change before release.
                   </p>
                   <p class="mt-3">
                     Track design progress in{" "}
@@ -460,18 +445,18 @@ export function AppPage(props: AppPageProps) {
       </section>
 
       {/* Lightbox */}
-      <Show when={lightbox()}>
-        {(active) => (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={active().label}
-            onClick={() => setLightbox(null)}
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
-          >
+      <dialog
+        ref={dialog}
+        aria-label={lightbox()?.label ?? "Screenshot"}
+        onCancel={() => setLightbox(null)}
+        onClick={() => setLightbox(null)}
+        class="m-auto max-h-[96dvh] max-w-[96vw] overflow-auto rounded-lg bg-transparent text-[var(--fg-primary)] backdrop:bg-black/80"
+      >
+        <Show when={lightbox()}>
+          {(active) => (
             <div
               onClick={(e) => e.stopPropagation()}
-              class="relative max-h-[92vh] max-w-5xl overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
+              class="relative max-w-5xl rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
             >
               <div class="mb-2 flex items-center justify-between gap-4 px-1">
                 <span class="font-mono text-xs text-[var(--fg-secondary)]">
@@ -482,18 +467,18 @@ export function AppPage(props: AppPageProps) {
                   onClick={() => setLightbox(null)}
                   class="rounded border border-[var(--border-hairline)] px-2 py-0.5 font-mono text-xs text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
                 >
-                  Close (Esc)
+                  Close
                 </button>
               </div>
               <img
                 src={resolveSrc(active())}
                 alt={active().alt}
-                class="max-h-[82vh] w-auto rounded object-contain"
+                class="max-h-[calc(96dvh-4rem)] max-w-full rounded object-contain"
               />
             </div>
-          </div>
-        )}
-      </Show>
+          )}
+        </Show>
+      </dialog>
     </main>
   );
 }

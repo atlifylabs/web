@@ -17,8 +17,10 @@
 
 ## Quickstart
 
+Use Node 24 and the committed lockfile.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -26,8 +28,11 @@ Typecheck and build production assets:
 
 ```bash
 npm run typecheck
+npm test
 npm run build
 ```
+
+After a stable GitHub release, run `npm run releases:sync` and commit `shared/releases.json`. The app badges and both release redirect handlers share this list. `npm run releases:check` compares all versions with GitHub without changing files. Normal builds and tests work offline after dependency installation.
 
 Deploy production updates to [atlify.com](https://atlify.com):
 
@@ -42,6 +47,10 @@ vercel deploy --prod
 ```tsx
 import { LogoMark, ThemeToggle, CodeBlock, SegmentedControl } from "@atlify/ui";
 ```
+
+## Relay observations
+
+The dashboard reports received samples. A gap in the readings is unknown. A failed storage read or empty table returns HTTP 503, and the UI marks any retained readings as stale. The authenticated monitor groups incidents by region and condition. Changing counters alone do not trigger another notification before the six-hour reminder. A failed recovery delivery stays pending for the next check.
 
 ## Technical Notes
 

@@ -1,8 +1,9 @@
+import releases from "../../shared/releases.json";
 import type { AtlifyMarkKind } from "@atlify/ui";
 
 export const GITHUB_ORG = "atlifylabs";
 
-export type Wave1Slug = "skriv" | "tavle" | "lytt" | "heim" | "gnist" | "hvisk";
+export type Wave1Slug = keyof typeof releases;
 export type FutureSlug = "kilde" | "ark" | "hvelv" | "brev" | "tid" | "folk" | "glimt" | "bil";
 export type ProductSlug = Wave1Slug | FutureSlug;
 export type MarkKind = AtlifyMarkKind;
@@ -84,7 +85,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     platforms: ["E-Ink Android", "Windows", "macOS", "Linux"],
     license: "Apache-2.0",
     status: "Active",
-    latestRelease: { version: "v0.2.0" },
+    latestRelease: { version: releases.skriv },
     repo: `https://github.com/${GITHUB_ORG}/skriv`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/skriv/releases/latest`,
     highlights: [
@@ -192,7 +193,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     platforms: ["Windows", "macOS", "Linux", "CLI", "iOS"],
     license: "Apache-2.0",
     status: "Active",
-    latestRelease: { version: "v0.1.3" },
+    latestRelease: { version: releases.tavle },
     repo: `https://github.com/${GITHUB_ORG}/tavle`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/tavle/releases/latest`,
     highlights: [
@@ -214,20 +215,20 @@ export const WAVE_1_PRODUCTS: Product[] = [
     tagline:
       "Full audio player for desktop and phone. Listen to albums or podcasts at your desk, pause, and pick up on your Kompakt or Android device with queues, playlists, and playback position synced over Iroh.",
     summary:
-      "Lytt keeps your music library, podcast subscriptions, Up-Next queue, playlists, and active playback position synchronized across desktop and mobile without cloud accounts or subscriptions. Pair with Heim to keep audio blobs catching up while devices sleep.",
+      "Lytt keeps your music library, podcast subscriptions, Up-Next queue, playlists, and active playback position synchronized across desktop and mobile without cloud accounts or subscriptions. Pair your phone with the desktop app to transfer audio and playback changes.",
     platforms: ["Desktop GPUI", "E-Ink Android", "Android"],
     license: "Apache-2.0",
     status: "Active",
-    latestRelease: { version: "v0.1.0" },
+    latestRelease: { version: releases.lytt },
     repo: `https://github.com/${GITHUB_ORG}/lytt`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/lytt/releases/latest`,
     highlights: [
       "Full listening player on both desktop (GPUI Light & Dark themes) and Android (E-Ink MMD and standard Android).",
       "Synced Up-Next queue, playlists, playback speed, and cross-device timestamp handoff over /atlify/lytt/sync/1.",
       "Content-addressed BLAKE3 audio blobs with local SQLite metadata and full offline playback.",
-      "Works peer-to-peer directly or through an optional Heim home node for async catch-up.",
+      "Audio stays available offline once it has transferred to your device.",
     ],
-    quickstartTitle: "Build desktop and Android",
+    quickstartTitle: "Build and run the desktop player",
     quickstartCode: `git clone https://github.com/atlifylabs/lytt.git\ncd lytt\nmbx test --workspace\nmbx run -p lytt-desktop`,
   },
   {
@@ -237,24 +238,24 @@ export const WAVE_1_PRODUCTS: Product[] = [
     meaning: "Home",
     category: "Always-On Personal Node",
     tagline:
-      "A single static Rust binary for a Raspberry Pi, home server, or Lightsail instance. Stores end-to-end encrypted replicas and blobs while your phone or laptop sleeps, without ever holding decryption keys.",
+      "Store encrypted data from compatible clients on a Raspberry Pi or a server you control.",
     summary:
-      "Heim is your optional personal always-on peer (RFC-0004). Run it on hardware you control so Skriv, Tavle, Lytt, and future Atlify apps can replicate opaque ciphertext envelopes and content-addressed blobs while other devices are offline.",
-    platforms: ["Linux ARM64", "Linux x86_64", "Docker"],
+      "Heim stores encrypted records and files for clients that use the Heim replica protocol. Run it on a Raspberry Pi or your own server. The current Skriv, Tavle, and Lytt releases use separate sync protocols and cannot back up to Heim yet.",
+    platforms: ["Linux ARM64", "Linux x86_64", "macOS ARM64"],
     license: "Apache-2.0",
-    status: "New",
-    latestRelease: { version: "v0.1.0" },
+    status: "Developer preview",
+    latestRelease: { version: releases.heim },
     repo: `https://github.com/${GITHUB_ORG}/heim`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/heim/releases/latest`,
     highlights: [
-      "Zero plaintext on disk: stores only XChaCha20-Poly1305 encrypted envelopes and BLAKE3 blobs.",
-      "Strict peer allowlist: only devices paired with an atlify1_ ticket can push or pull.",
-      "Multi-app arrival-order cursors over /atlify/heim/replica/1 supporting all Atlify apps from one daemon.",
-      "Hard disk quota enforcement (--quota-mb) suited for Raspberry Pi SD cards and small Lightsail instances.",
-      "Ships with a hardened systemd service unit and minimal multi-stage Dockerfile.",
+      "Clients encrypt their data before upload and keep the decryption keys.",
+      "Use heim allow to authorize a device for the whole node. Issuing a pairing ticket alone grants no access.",
+      "Clients can fetch records in arrival order for each app and namespace.",
+      "Set a payload limit with --quota-mb. Leave additional space for the SQLite database and its journal.",
+      "Linux releases include a systemd unit. The repository also includes a Dockerfile.",
     ],
-    quickstartTitle: "Run on a Raspberry Pi or Lightsail box",
-    quickstartCode: `heim start --data-dir /var/lib/heim --quota-mb 10240\nheim pair --data-dir /var/lib/heim --app skriv\nheim status --data-dir /var/lib/heim`,
+    quickstartTitle: "Start a node in the foreground",
+    quickstartCode: `heim start --data-dir ./data --quota-mb 10240`,
   },
   {
     slug: "gnist",
@@ -269,7 +270,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     platforms: ["E-Ink Android", "Android"],
     license: "Apache-2.0",
     status: "Active",
-    latestRelease: { version: "v1.7.0" },
+    latestRelease: { version: releases.gnist },
     repo: `https://github.com/${GITHUB_ORG}/gnist`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/gnist/releases/latest`,
     highlights: [
@@ -339,9 +340,9 @@ export const WAVE_1_PRODUCTS: Product[] = [
     platforms: ["E-Ink Android"],
     license: "GPL-3.0",
     licenseNote:
-      "Hvisk is licensed under GPL-3.0 because it links Signal's official Rust libsignal and RingRTC libraries (AGPL-3.0). All other Atlify repositories are Apache-2.0.",
+      "Hvisk is distributed under GPL-3.0. It uses Signal's libsignal and RingRTC libraries.",
     status: "Active",
-    latestRelease: { version: "v0.3.0" },
+    latestRelease: { version: releases.hvisk },
     repo: `https://github.com/${GITHUB_ORG}/hvisk`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/hvisk/releases/latest`,
     highlights: [
@@ -573,7 +574,7 @@ export const PLATFORM_REPOS = [
     name: "apple",
     layer: "iOS & SwiftUI",
     description:
-      "AtlifyKit Swift Package providing monochrome SwiftUI tokens, ticket validators, and BoltFFI XCFramework tooling.",
+      "AtlifyKit Swift Package providing monochrome SwiftUI tokens, ticket format helpers, and BoltFFI XCFramework tooling.",
     repo: `https://github.com/${GITHUB_ORG}/apple`,
     license: "Apache-2.0",
   },

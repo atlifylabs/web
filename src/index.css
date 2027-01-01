@@ -2,6 +2,20 @@
 @import "../packages/ui/src/tokens.css";
 @source "../packages/ui/src";
 
+@font-face {
+  font-family: "Geist";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2");
+}
+
 html,
 body {
   background-color: var(--bg-canvas);
@@ -14,4 +28,34 @@ code,
 pre,
 .font-mono {
   font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Keep hash links below the sticky header. */
+html { scroll-padding-top: 4rem; }
+html:has(dialog[open]) { overflow: hidden; }
+:focus-visible { outline: 2px solid var(--fg-primary); outline-offset: 3px; }
+@custom-variant dark (&:where(.dark, .dark *));
+
+@media (width < 48rem) {
+  #site-nav > a { display: flex; align-items: center; min-height: 44px; }
+  .roadmap, .roadmap tbody, .roadmap tr, .roadmap td { display: block; }
+  .roadmap thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .roadmap tr { padding: 1rem; }
+  .roadmap td { padding: 0; white-space: normal; }
+  .roadmap td + td { margin-top: 0.4rem; }
+  .roadmap td:nth-child(2)::before { content: "Replaces "; }
+}
+
+@media (width < 26rem) {
+  .telemetry-filters [data-slot="tabs"] { width: 100%; }
+  .telemetry-filters [data-slot="tabs-list"] { width: 100%; height: auto; flex-wrap: wrap; }
+  .telemetry-filters [data-slot="tabs-list"][aria-label="Metric"] {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .telemetry-filters [data-slot="tabs-trigger"] { flex: 1; min-height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

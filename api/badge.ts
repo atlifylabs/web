@@ -17,13 +17,15 @@ export async function GET(request: Request): Promise<Response> {
   const regionParam = searchParams.get("region")?.trim();
   const customLabel = searchParams.get("label")?.trim().slice(0, 32);
 
-  const fleet = await collectFleetSnapshot();
+  const fleet = await collectFleetSnapshot().catch(() => null);
 
   let label = customLabel || "atlify relays";
-  let value = `${fleet.totals.nodes_online}/${fleet.totals.nodes_total} operational`;
+  let value = fleet ? `${fleet.totals.nodes_online}/${fleet.totals.nodes_total} operational` : "unknown";
   let color = "#10b981";
 
-  if (regionParam) {
+  if (!fleet) {
+    color = "#64748b";
+  } else if (regionParam) {
     const node = fleet.nodes.find((n) => n.region === regionParam);
     label = customLabel || regionParam;
     if (!node) {

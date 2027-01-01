@@ -1,5 +1,6 @@
 import {
   Badge,
+  createClipboard,
   Button,
   Card,
   CardContent,
@@ -33,6 +34,7 @@ import {
   type NodeSnapshot,
   type SeriesPoint,
 } from "../lib/status-types";
+import { observedHealth } from "../../shared/health";
 import { LatencyProbe } from "./LatencyProbe";
 import { RelayTopology } from "./RelayTopology";
 
@@ -633,30 +635,40 @@ function DailyUsageBarChart(props: { rows: DailyBarRow[] }) {
 
 export function StatusPage() {
   const [data, setData] = createSignal<FleetSnapshot | null>(null);
-  const [loading, setLoading] = createSignal(true);
+  const [loadFailed, setLoadFailed] = createSignal(false);
+  let pending: AbortController | undefined;
+  onCleanup(() => pending?.abort());
   const [refreshing, setRefreshing] = createSignal(false);
   const [live, setLive] = createSignal(true);
   const [metricTab, setMetricTab] = createSignal<MetricTab>("throughput");
   const [timeframe, setTimeframe] = createSignal<Timeframe>("1h");
   const [regionFilter, setRegionFilter] = createSignal<string>("all");
   const [lockScale, setLockScale] = createSignal(true);
-  const [copiedHost, setCopiedHost] = createSignal<string | null>(null);
+  const { copy: handleCopy, copied: copiedHost, failed: copyFailed } = createClipboard();
   const [browserRtts, setBrowserRtts] = createSignal<
     Record<string, number | null>
   >({});
 
   const fetchMetrics = async () => {
+    if (pending) return;
+    const controller = new AbortController();
+    pending = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 9_000);
     setRefreshing(true);
     try {
-      const res = await fetch("/api/metrics", { cache: "no-store" });
-      if (res.ok) {
-        const next = (await res.json()) as FleetSnapshot;
-        setData(next);
+      const res = await fetch("/api/metrics", { cache: "no-store", signal: controller.signal });
+      if (!res.ok) throw new Error("Request failed");
+      const next: FleetSnapshot = await res.json();
+      if (!Array.isArray(next?.nodes) || !next.totals || !next.fetched_at) {
+        throw new Error("Invalid snapshot");
       }
+      setData(next);
+      setLoadFailed(false);
     } catch {
-      // keep last good snapshot
+      setLoadFailed(true);
     } finally {
-      setLoading(false);
+      window.clearTimeout(timeout);
+      pending = undefined;
       setRefreshing(false);
     }
   };
@@ -712,14 +724,13 @@ export function StatusPage() {
     return niceCeil(m * 1.15, lockScale() ? 10 : 2);
   });
 
-  const handleCopy = (value: string) => {
-    navigator.clipboard?.writeText(value);
-    setCopiedHost(value);
-    setTimeout(() => setCopiedHost((c) => (c === value ? null : c)), 1500);
-  };
-
   return (
     <main class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10">
+      <Show when={copyFailed()}>
+        <div role="status" class="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-md rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm">
+          Clipboard unavailable. Select the address to copy it.
+        </div>
+      </Show>
       {/* Heading & Live Controls */}
       <div class="flex flex-col justify-between gap-4 border-b border-[var(--border-hairline)] pb-6 sm:flex-row sm:items-end">
         <div>
@@ -727,7 +738,7 @@ export function StatusPage() {
             <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">
               Iroh Relay Cluster
             </h1>
-            <Show when={data()}>
+            <Show when={!loadFailed() && data()}>
               {(snap) => (
                 <Badge variant="outline" class="h-6 rounded-full px-2.5 font-normal">
                   <StatusIndicator
@@ -744,8 +755,7 @@ export function StatusPage() {
           </div>
           <p class="mt-1.5 text-sm text-[var(--fg-secondary)]">
             End-to-end encrypted QUIC relay and NAT traversal telemetry across{" "}
-            {data()?.totals.nodes_total ?? 2} regions. Zero payloads stored, zero PII
-            collected.
+            {data()?.totals.nodes_total ?? 2} regions. Relays forward encrypted traffic without storing messages.
           </p>
         </div>
 
@@ -765,10 +775,11 @@ export function StatusPage() {
           <Button
             variant="outline"
             size="sm"
+            aria-pressed={live()}
             onClick={() => setLive((v) => !v)}
           >
             {live() ? <Pause class="h-3.5 w-3.5" /> : <Play class="h-3.5 w-3.5" />}
-            <span>{live() ? "Live" : "Paused"}</span>
+            <span>{live() ? (loadFailed() ? "Auto-retry" : "Live") : "Paused"}</span>
           </Button>
           <Button
             variant="outline"
@@ -782,12 +793,21 @@ export function StatusPage() {
         </div>
       </div>
 
+      <Show when={loadFailed()}>
+        <p role="status" class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-sm">
+          Relay metrics are unavailable. {data() ? "Showing the last successful reading. " : ""}
+          {live() ? "Retrying automatically." : "Use Refresh metrics to retry."}
+        </p>
+      </Show>
+
       <Show
-        when={!loading() && data()}
+        when={data()}
         fallback={
-          <div class="py-24 text-center font-mono text-xs text-[var(--fg-muted)]">
-            Loading live relay telemetry...
-          </div>
+          <Show when={!loadFailed()}>
+            <div role="status" class="py-24 text-center font-mono text-xs text-[var(--fg-muted)]">
+              Loading relay metrics…
+            </div>
+          </Show>
         }
       >
         {(snap) => {
@@ -798,8 +818,8 @@ export function StatusPage() {
           const qadOkPct = () => {
             const total = snap().totals.qad_incoming_total;
             return total > 0
-              ? (((total - snap().totals.qad_error_total) / total) * 100).toFixed(1)
-              : "100";
+              ? `${(((total - snap().totals.qad_error_total) / total) * 100).toFixed(1)}% success`
+              : "No data";
           };
           const projPct = () =>
             snap().totals.soft_limit_bytes > 0
@@ -861,7 +881,7 @@ export function StatusPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent class="mt-auto text-xs text-[var(--fg-muted)] tabular-nums">
-                    {qadOkPct()}% success ·{" "}
+                    {qadOkPct()} ·{" "}
                     {formatBytes(snap().totals.ratelimited_bytes_total)} throttled
                   </CardContent>
                 </Card>
@@ -880,7 +900,7 @@ export function StatusPage() {
 
               {/* Full-Width Realtime Telemetry Area Chart */}
               <Card>
-                <CardHeader class="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+                <CardHeader class="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-4 lg:flex-row lg:items-center lg:justify-between">
                   <div class="space-y-1">
                     <CardTitle class="text-base">Realtime Telemetry</CardTitle>
                     <CardDescription>
@@ -890,12 +910,12 @@ export function StatusPage() {
                     </CardDescription>
                   </div>
 
-                  <div class="flex flex-wrap items-center gap-2">
+                  <div class="telemetry-filters flex min-w-0 flex-wrap items-center gap-2">
                     <Tabs
                       value={metricTab()}
                       onChange={(v) => setMetricTab(v as MetricTab)}
                     >
-                      <TabsList>
+                      <TabsList aria-label="Metric">
                         <TabsTrigger value="throughput">Throughput</TabsTrigger>
                         <TabsTrigger value="clients">Clients</TabsTrigger>
                         <TabsTrigger value="health">Health</TabsTrigger>
@@ -907,14 +927,14 @@ export function StatusPage() {
                       value={timeframe()}
                       onChange={(v) => setTimeframe(v as Timeframe)}
                     >
-                      <TabsList>
+                      <TabsList aria-label="Time range">
                         <TabsTrigger value="1h">1h</TabsTrigger>
                         <TabsTrigger value="24h">24h</TabsTrigger>
                       </TabsList>
                     </Tabs>
 
                     <Tabs value={regionFilter()} onChange={setRegionFilter}>
-                      <TabsList>
+                      <TabsList aria-label="Region">
                         <TabsTrigger value="all">All</TabsTrigger>
                         <For each={snap().nodes}>
                           {(n) => (
@@ -954,21 +974,12 @@ export function StatusPage() {
                   <CardHeader class="border-b border-[var(--border-hairline)] pb-4">
                     <CardTitle class="text-base">Relay Nodes</CardTitle>
                     <CardDescription>
-                      Live regional health, TLS expiry, 30-day uptime, and per-node bandwidth quotas
+                      Live regional health, TLS expiry, 30-day health checks, and per-node bandwidth quotas
                     </CardDescription>
                   </CardHeader>
                   <CardContent class="divide-y divide-[var(--border-hairline)] p-0">
                     <For each={snap().nodes}>
                       {(node) => {
-                        const uptimePct = () => {
-                          const days = node.uptime_days ?? [];
-                          const tracked = days.filter((d) => d.total > 0);
-                          const okSum = tracked.reduce((s, d) => s + d.ok, 0);
-                          const totSum = tracked.reduce((s, d) => s + d.total, 0);
-                          return totSum > 0
-                            ? ((okSum / totSum) * 100).toFixed(2)
-                            : "100.00";
-                        };
                         return (
                           <div class="space-y-4 p-5">
                             <div class="flex flex-wrap items-start justify-between gap-2">
@@ -1048,14 +1059,14 @@ export function StatusPage() {
                             <Show when={node.uptime_days && node.uptime_days.length > 0}>
                               <div class="space-y-1.5">
                                 <div class="flex items-center justify-between text-xs">
-                                  <span class="text-[var(--fg-muted)]">30-day uptime</span>
-                                  <span class="font-mono text-emerald-600 tabular-nums dark:text-emerald-400">
-                                    {uptimePct()}%
+                                  <span class="text-[var(--fg-muted)]">30-day health checks</span>
+                                  <span class="font-mono tabular-nums">
+                                    {observedHealth(node.uptime_days ?? [])}
                                   </span>
                                 </div>
                                 <div
                                   class="flex h-4 items-stretch gap-[3px]"
-                                  aria-label={`30-day uptime for ${node.label}`}
+                                  aria-label={`30-day health checks for ${node.label}`}
                                 >
                                   <For each={node.uptime_days}>
                                     {(day) => {
