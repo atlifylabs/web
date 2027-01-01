@@ -4,7 +4,7 @@ import { join, relative, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
-import { ALL_PRODUCTS, CAPTURE_SIZE } from "../src/lib/catalog.ts";
+import { ALL_PRODUCTS, CAPTURE_SIZE, PRODUCT_BY_SLUG } from "../src/lib/catalog.ts";
 
 const root = new URL("../public/media/", import.meta.url);
 
@@ -26,6 +26,19 @@ function checkCapture(path, theme, desktop) {
   const mean = total / (width * height);
   assert.ok(theme === "light" ? mean > 128 : mean < 128, `${path} looks like the wrong theme`);
 }
+
+test("Lytt and Tavle include static screenshots and multi-step demos", () => {
+  for (const [slug, kind] of [["lytt", "sync"], ["tavle", "desktop"]]) {
+    const { heroMedia, desktopShowcase, spotlights } = PRODUCT_BY_SLUG[slug];
+    assert.ok(desktopShowcase?.image && spotlights?.length);
+    assert.equal(heroMedia?.kind, kind);
+    const desktops = new Set(heroMedia.frames.map((frame) => frame.desktop.light));
+    assert.ok(desktops.size > 1);
+  }
+  const { deviceShowcase, heroMedia } = PRODUCT_BY_SLUG.lytt;
+  assert.ok(deviceShowcase?.featured.length);
+  assert.ok(new Set(heroMedia.frames.map((frame) => frame.phone.light)).size > 1);
+});
 
 test("every screenshot and demo frame has a matching native light and dark capture", () => {
   const paths = new Set();
@@ -50,8 +63,9 @@ test("every screenshot and demo frame has a matching native light and dark captu
       assert.ok(demo.frames.length > 1);
       for (const frame of demo.frames) {
         assert.ok(frame.duration > 0);
-        checkPair(frame.phone);
-        if (demo.kind === "sync") checkPair(frame.desktop, true);
+        assert.ok(frame.label.trim());
+        if (demo.kind !== "desktop") checkPair(frame.phone);
+        if (demo.kind !== "phone") checkPair(frame.desktop, true);
       }
     }
   }

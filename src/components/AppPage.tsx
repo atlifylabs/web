@@ -26,10 +26,28 @@ export function AppPage(props: AppPageProps) {
     setLightbox(null);
   });
 
+  const [fullSize, setFullSize] = createSignal(false);
+  const [scaledDown, setScaledDown] = createSignal(false);
+
+  const observeSize = (img: HTMLImageElement) => {
+    const observer = new ResizeObserver(() => {
+      if (!fullSize()) {
+        setScaledDown(img.naturalWidth > img.clientWidth || img.naturalHeight > img.clientHeight);
+      }
+    });
+    observer.observe(img);
+    onCleanup(() => observer.disconnect());
+  };
+
   let dialog!: HTMLDialogElement;
   createEffect(() => {
-    if (lightbox()) dialog.showModal();
-    else dialog.close();
+    if (lightbox()) {
+      dialog.showModal();
+    } else {
+      dialog.close();
+      setFullSize(false);
+      setScaledDown(false);
+    }
   });
   onCleanup(() => dialog.close());
 
@@ -177,11 +195,10 @@ export function AppPage(props: AppPageProps) {
                 Desktop Client
               </div>
               <h2 class="mt-1 text-2xl font-semibold tracking-tight">
-                Native GPUI, matched to your system
+                {shot().title}
               </h2>
               <p class="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
-                Built in Rust with Zed GPUI for Windows, macOS, and Linux. Switch the site theme
-                to see the same conversation in light or dark mode.
+                {shot().caption}
               </p>
             </div>
             <div class="mt-8">
@@ -385,29 +402,39 @@ export function AppPage(props: AppPageProps) {
           {(active) => (
             <div
               onClick={(e) => e.stopPropagation()}
-              class="relative max-w-5xl rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
+              class="relative max-w-[min(96vw,64rem)] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
             >
-              <div class="mb-2 flex items-center justify-between gap-4 px-1">
-                <span class="font-mono text-xs text-[var(--fg-secondary)]">
-                  {active().label}
-                </span>
+              <div class="mb-2 flex items-center gap-2 font-mono text-xs text-[var(--fg-secondary)]">
+                <span class="mr-auto min-w-0 truncate">{active().label}</span>
+                <Show when={scaledDown() || fullSize()}>
+                  <button
+                    type="button"
+                    onClick={() => setFullSize((value) => !value)}
+                    class="h-9 shrink-0 cursor-pointer rounded border border-[var(--border-hairline)] px-3 hover:text-[var(--fg-primary)]"
+                  >
+                    {fullSize() ? "Fit" : "Full size"}
+                  </button>
+                </Show>
                 <button
                   type="button"
                   onClick={() => setLightbox(null)}
-                  class="rounded border border-[var(--border-hairline)] px-2 py-0.5 font-mono text-xs text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
+                  class="h-9 shrink-0 cursor-pointer rounded border border-[var(--border-hairline)] px-3 hover:text-[var(--fg-primary)]"
                 >
                   Close
                 </button>
               </div>
-              <Show when={active().image[theme()]} keyed>
-                {(src) => (
-                  <img
-                    src={src}
-                    alt={active().alt}
-                    class="max-h-[calc(96dvh-4rem)] max-w-full rounded object-contain"
-                  />
-                )}
-              </Show>
+              <div class="max-h-[calc(96dvh-5rem)] overflow-auto overscroll-contain rounded">
+                <Show when={active().image[theme()]} keyed>
+                  {(src) => (
+                    <img
+                      ref={observeSize}
+                      src={src}
+                      alt={active().alt}
+                      class={fullSize() ? "max-w-none" : "max-h-[calc(96dvh-5rem)] max-w-full object-contain"}
+                    />
+                  )}
+                </Show>
+              </div>
             </div>
           )}
         </Show>

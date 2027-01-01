@@ -23,14 +23,18 @@ export interface ScreenshotItem {
 }
 
 interface DemoFrame {
-  phone: MediaPair;
   label: string;
   duration: number;
 }
 
-export type ProductDemo =
-  | { kind: "phone"; caption: string; frames: DemoFrame[] }
-  | { kind: "sync"; caption: string; frames: (DemoFrame & { desktop: MediaPair })[] };
+type PhoneFrame = DemoFrame & { phone: MediaPair };
+type DesktopFrame = DemoFrame & { desktop: MediaPair };
+
+export type ProductDemo = { caption: string } & (
+  | { kind: "phone"; frames: PhoneFrame[] }
+  | { kind: "desktop"; frames: DesktopFrame[] }
+  | { kind: "sync"; frames: (PhoneFrame & DesktopFrame)[] }
+);
 
 export interface EditorialSpotlight {
   title: string;
@@ -66,7 +70,7 @@ export interface Product {
   highlights: string[];
   quickstartTitle?: string;
   quickstartCode?: string;
-  desktopShowcase?: ScreenshotItem;
+  desktopShowcase?: ScreenshotItem & { title: string; caption: string };
   spotlights?: EditorialSpotlight[];
   heroMedia?: ProductDemo;
   deviceShowcase?: DeviceShowcase;
@@ -116,7 +120,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
         {
           desktop: mediaPair("skriv", "desktop"),
           phone: mediaPair("skriv", "kompakt-chat"),
-          label: "",
+          label: "Empty draft",
           duration: 1250,
         },
         {
@@ -140,6 +144,9 @@ export const WAVE_1_PRODUCTS: Product[] = [
       ],
     },
     desktopShowcase: {
+      title: "Native GPUI, matched to your system",
+      caption:
+        "Built in Rust with Zed GPUI for Windows, macOS, and Linux. Switch the site theme to see the same conversation in light or dark mode.",
       image: mediaPair("skriv", "desktop"),
       label: "Skriv Desktop",
       alt: "Skriv Desktop with a conversation open beside the inbox",
@@ -229,6 +236,47 @@ export const WAVE_1_PRODUCTS: Product[] = [
       "Optional strict task-claim consensus over /atlify/tavle/quorum/1 plus blind always-on replication.",
       "Single Cargo workspace in pure Rust with BoltFFI bindings for iOS.",
     ],
+    heroMedia: {
+      kind: "desktop",
+      caption: "Field Notes workspace",
+      frames: [
+        { desktop: mediaPair("tavle", "desktop-thread"), label: "Discuss the cover", duration: 3200 },
+        { desktop: mediaPair("tavle", "desktop-reply"), label: "Read the new reply", duration: 2800 },
+        { desktop: mediaPair("tavle", "desktop-tasks"), label: "Find the print task", duration: 3000 },
+        { desktop: mediaPair("tavle", "desktop-done"), label: "Complete the print task", duration: 2400 },
+        { desktop: mediaPair("tavle", "desktop-channel"), label: "Read the fieldwork channel", duration: 2800 },
+      ],
+    },
+    desktopShowcase: {
+      title: "Keep the conversation in view",
+      caption:
+        "Open a thread next to the channel. The team can compare cover ideas and agree on a print without interrupting the rest of the discussion.",
+      image: mediaPair("tavle", "desktop-reply"),
+      label: "Channel and thread",
+      alt: "Tavle with the fieldwork channel beside three replies about the guide cover",
+    },
+    spotlights: [
+      {
+        title: "Follow work across channels",
+        description:
+          "See which tasks are ready, waiting or complete. Filter by channel to focus on one part of the project.",
+        shot: {
+          image: mediaPair("tavle", "desktop-tasks"),
+          label: "Tasks",
+          alt: "Tavle task list with status filters and tasks for designing and printing a field guide",
+        },
+      },
+      {
+        title: "Catch up on replies",
+        description:
+          "The inbox collects mentions and replies from across the board. Open a conversation or mark an item as read.",
+        shot: {
+          image: mediaPair("tavle", "desktop-inbox"),
+          label: "Inbox",
+          alt: "Tavle inbox with unread replies and mentions from four channels",
+        },
+      },
+    ],
     quickstartTitle: "Build and run locally",
     quickstartCode: `git clone https://github.com/atlifylabs/tavle.git\ncd tavle\nmbx build --release --workspace\n./target/release/tavle-ui --storage ./.tavle --handle alice --board engineering`,
   },
@@ -254,6 +302,111 @@ export const WAVE_1_PRODUCTS: Product[] = [
       "Content-addressed BLAKE3 audio blobs with local SQLite metadata and full offline playback.",
       "Audio stays available offline once it has transferred to your device.",
     ],
+    heroMedia: {
+      kind: "sync",
+      caption: "Desktop and Kompakt",
+      frames: [
+        {
+          desktop: mediaPair("lytt", "desktop-playlist"),
+          phone: mediaPair("lytt", "playlist"),
+          label: "Open Coast walk",
+          duration: 3200,
+        },
+        {
+          desktop: mediaPair("lytt", "desktop-playlist"),
+          phone: mediaPair("lytt", "queue"),
+          label: "Check what plays next",
+          duration: 2800,
+        },
+        {
+          desktop: mediaPair("lytt", "desktop-feed"),
+          phone: mediaPair("lytt", "paused"),
+          label: "Pick up at 8:02",
+          duration: 2300,
+        },
+        {
+          desktop: mediaPair("lytt", "desktop-feed"),
+          phone: mediaPair("lytt", "now"),
+          label: "Resume on Kompakt",
+          duration: 1000,
+        },
+        {
+          desktop: mediaPair("lytt", "desktop-feed"),
+          phone: mediaPair("lytt", "playing"),
+          label: "Listen on Kompakt",
+          duration: 1800,
+        },
+        {
+          desktop: mediaPair("lytt", "desktop-latest"),
+          phone: mediaPair("lytt", "episodes"),
+          label: "Browse recent episodes",
+          duration: 2800,
+        },
+      ],
+    },
+    desktopShowcase: {
+      title: "Check what’s on your Kompakt",
+      caption:
+        "See which episodes were on your phone the last time it connected. Filter by listening progress to find one you started earlier.",
+      image: mediaPair("lytt", "desktop-phone"),
+      label: "On Kompakt",
+      alt: "Lytt Desktop showing the last known phone library with listened and in-progress filters",
+    },
+    spotlights: [
+      {
+        title: "Browse new episodes",
+        description:
+          "Latest brings your subscriptions together. Each row shows the episode length and whether it’s already on your phone.",
+        shot: {
+          image: mediaPair("lytt", "desktop-latest"),
+          label: "Latest episodes",
+          alt: "Lytt Desktop showing recent podcast episodes and their download status",
+        },
+      },
+      {
+        title: "Plan a walk",
+        description:
+          "Arrange episodes from different shows in a playlist. The track count tells you how many are on your Kompakt.",
+        shot: {
+          image: mediaPair("lytt", "desktop-playlist"),
+          label: "Coast walk playlist",
+          alt: "Lytt Desktop with six episodes in the Coast walk playlist",
+        },
+      },
+    ],
+    deviceShowcase: {
+      title: "Listen on the go",
+      subtitle: "Browse shows, resume an episode and change the queue from the E-Ink screen.",
+      featured: [
+        {
+          image: mediaPair("lytt", "episodes"),
+          label: "Podcasts",
+          caption: "See how much of an episode is left.",
+          alt: "Lytt podcast episodes on Kompakt with time remaining",
+        },
+        {
+          image: mediaPair("lytt", "now"),
+          label: "Now playing",
+          caption: "Skip ten seconds or adjust the playback speed.",
+          alt: "Lytt playing Low tide at the pier with seek and speed controls",
+        },
+        {
+          image: mediaPair("lytt", "queue"),
+          label: "Up next",
+          caption: "See the queue and what follows from the playlist.",
+          alt: "The Lytt queue followed by the remaining Coast walk episodes",
+        },
+      ],
+      extra: [
+        { image: mediaPair("lytt", "music"), label: "Music", alt: "Lytt songs sorted by title" },
+        { image: mediaPair("lytt", "books"), label: "Audiobooks", alt: "Lytt audiobook library" },
+        { image: mediaPair("lytt", "shows"), label: "Shows", alt: "Lytt podcasts grouped by show" },
+        { image: mediaPair("lytt", "podcast"), label: "Episodes", alt: "Episodes of Field Notes in Lytt" },
+        { image: mediaPair("lytt", "lists"), label: "Playlists", alt: "Lytt playlists with track counts" },
+        { image: mediaPair("lytt", "playlist"), label: "Coast walk", alt: "Coast walk playlist on Kompakt" },
+        { image: mediaPair("lytt", "sort"), label: "Filter and sort", alt: "Lytt podcast filters and sorting options" },
+      ],
+    },
     quickstartTitle: "Build and run the desktop player",
     quickstartCode: `git clone https://github.com/atlifylabs/lytt.git\ncd lytt\nmbx test --workspace\nmbx run -p lytt-desktop`,
   },

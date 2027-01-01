@@ -1,4 +1,6 @@
 import { DeviceFrame } from "@atlify/ui";
+import ChevronLeft from "lucide-solid/icons/chevron-left";
+import ChevronRight from "lucide-solid/icons/chevron-right";
 import Pause from "lucide-solid/icons/pause";
 import Play from "lucide-solid/icons/play";
 import { Show, createEffect, createSignal, onCleanup, onMount } from "solid-js";
@@ -72,6 +74,12 @@ export function DemoPlayer(props: MediaProps & {
   const sync = () => props.demo.kind === "sync";
   let figure!: HTMLElement;
 
+  const step = (offset: number) => {
+    setPlaying(false);
+    const count = props.demo.frames.length;
+    setIndex((current) => (current + count + offset) % count);
+  };
+
   onMount(() => {
     let inView = false;
     const update = () => setVisible(inView && !document.hidden);
@@ -100,10 +108,11 @@ export function DemoPlayer(props: MediaProps & {
     const next = (index() + 1) % props.demo.frames.length;
     const target = props.demo.frames[next];
     const theme = props.theme;
-    const images = [preload(target.phone[theme])];
+    const images: Promise<void>[] = [];
+    if ("phone" in target) images.push(preload(target.phone[theme]));
     if ("desktop" in target) images.push(preload(target.desktop[theme]));
 
-    // Keep both composers in step. Discard pending work after a theme change or pause.
+    // Load all screens for a frame together. Discard pending work after a theme change or pause.
     let cancelled = false;
     let timer: number;
     const duration = frame().duration;
@@ -120,62 +129,73 @@ export function DemoPlayer(props: MediaProps & {
     });
   });
 
-  const desktop = () => {
+  const shot = (surface: "desktop" | "phone"): ScreenshotItem | undefined => {
     const current = frame();
-    return "desktop" in current ? current.desktop : undefined;
+    const image = surface === "desktop"
+      ? "desktop" in current && current.desktop
+      : "phone" in current && current.phone;
+    if (!image) return;
+    const label = surface === "desktop" ? `${props.name} Desktop` : `${props.name} on Kompakt`;
+    return { image, label, alt: `${label}, ${props.demo.caption}, ${current.label}` };
   };
-  const draft = () => frame().label ? `draft “${frame().label}”` : "empty draft";
-  const phoneShot = (): ScreenshotItem => ({
-    image: frame().phone,
-    label: `${props.name} on Kompakt`,
-    alt: sync()
-      ? `${props.name} on Kompakt, ${draft()}`
-      : `${props.name} home screen, ${frame().label.toLowerCase()}`,
-  });
 
   return (
-    <figure ref={figure} class={sync() ? "mt-12" : "flex flex-col items-center md:col-span-5"}>
+    <figure ref={figure} class={props.demo.kind === "phone" ? "flex flex-col items-center md:col-span-5" : "mt-12"}>
       <div class={sync() ? "grid items-center justify-items-center gap-6 sm:grid-cols-[minmax(0,1fr)_29%] sm:gap-8" : ""}>
-        <Show when={desktop()}>
-          {(pair) => (
+        <Show when={shot("desktop")}>
+          {(item) => (
+            <Preview desktop eager shot={item()} theme={props.theme} onZoom={props.onZoom} />
+          )}
+        </Show>
+        <Show when={shot("phone")}>
+          {(item) => (
             <Preview
-              desktop
               eager
-              shot={{
-                image: pair(),
-                label: `${props.name} Desktop`,
-                alt: `${props.name} Desktop, ${draft()}`,
-              }}
+              class={sync() ? "w-48 sm:w-full" : "w-60 sm:w-64"}
+              shot={item()}
               theme={props.theme}
               onZoom={props.onZoom}
             />
           )}
         </Show>
-        <Preview
-          eager
-          class={sync() ? "w-48 sm:w-full" : "w-60 sm:w-64"}
-          shot={phoneShot()}
-          theme={props.theme}
-          onZoom={props.onZoom}
-        />
       </div>
-      <figcaption class="mt-5 flex items-center justify-center gap-3 font-mono text-xs leading-relaxed text-[var(--fg-secondary)]">
-        <button
-          type="button"
-          aria-label={playing() ? "Pause demo" : "Play demo"}
-          onClick={() => setPlaying((value) => !value)}
-          class="inline-flex min-h-10 w-22 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-[var(--fg-primary)] hover:border-[var(--border-strong)]"
+      <figcaption class="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-mono text-xs leading-relaxed">
+        <div class="flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+          <button
+            type="button"
+            aria-label="Previous demo step"
+            onClick={() => step(-1)}
+            class="grid size-10 cursor-pointer place-items-center rounded-full text-[var(--fg-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--fg-primary)]"
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label={playing() ? "Pause demo" : "Play demo"}
+            onClick={() => setPlaying((value) => !value)}
+            class="inline-flex h-10 w-18 cursor-pointer items-center justify-center gap-2 rounded-full text-[var(--fg-primary)] hover:bg-[var(--bg-surface-hover)]"
+          >
+            <Show when={playing()} fallback={<Play size={12} aria-hidden="true" />}>
+              <Pause size={12} aria-hidden="true" />
+            </Show>
+            {playing() ? "Pause" : "Play"}
+          </button>
+          <button
+            type="button"
+            aria-label="Next demo step"
+            onClick={() => step(1)}
+            class="grid size-10 cursor-pointer place-items-center rounded-full text-[var(--fg-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--fg-primary)]"
+          >
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+        <span
+          class={props.demo.kind === "phone" ? "w-full text-center" : "w-52 text-center sm:text-left"}
+          aria-live={playing() ? "off" : "polite"}
+          aria-atomic="true"
         >
-          <Show when={playing()} fallback={<Play size={12} aria-hidden="true" />}>
-            <Pause size={12} aria-hidden="true" />
-          </Show>
-          {playing() ? "Pause" : "Play"}
-        </button>
-        <span class={sync() ? "w-40" : "w-36"}>
-          <span class="block text-[var(--fg-muted)]">{props.demo.caption}</span>
-          <span aria-hidden="true" class="text-[var(--fg-primary)]">
-            {frame().label || "Empty draft"}
-          </span>
+          <span class="block text-[var(--fg-muted)]">{props.demo.caption} · {index() + 1}/{props.demo.frames.length}</span>
+          <span class="text-[var(--fg-primary)]">{frame().label}</span>
         </span>
       </figcaption>
     </figure>
