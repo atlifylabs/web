@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <!-- Lytt ("listen") — minimalist acoustic wave / record mark -->
+  <!-- Lytt (Listen) · open headphones -->
   <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
-  <circle cx="32" cy="32" r="15" stroke="currentColor" stroke-width="3.2"/>
-  <circle cx="32" cy="32" r="6" stroke="currentColor" stroke-width="3.2"/>
-  <circle cx="32" cy="32" r="2" fill="currentColor"/>
+  <path d="M18.75 35H23.25A3 3 0 0 1 26.25 38V42.25A3 3 0 0 1 23.25 45.25H21.75A3 3 0 0 1 18.75 42.25V32A13.25 13.25 0 0 1 45.25 32V42.25A3 3 0 0 1 42.25 45.25H40.75A3 3 0 0 1 37.75 42.25V38A3 3 0 0 1 40.75 35H45.25" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

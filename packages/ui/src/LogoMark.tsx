@@ -46,9 +46,7 @@ export function LogoMark(props: { kind: AtlifyMarkKind; class?: string }) {
       <Match when={props.kind === "lytt"}>
         <svg viewBox="0 0 64 64" fill="none" class={cls()} aria-hidden="true">
           <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
-          <circle cx="32" cy="32" r="15" stroke="currentColor" stroke-width="3.2"/>
-          <circle cx="32" cy="32" r="6" stroke="currentColor" stroke-width="3.2"/>
-          <circle cx="32" cy="32" r="2" fill="currentColor"/>
+          <path d="M18.75 35H23.25A3 3 0 0 1 26.25 38V42.25A3 3 0 0 1 23.25 45.25H21.75A3 3 0 0 1 18.75 42.25V32A13.25 13.25 0 0 1 45.25 32V42.25A3 3 0 0 1 42.25 45.25H40.75A3 3 0 0 1 37.75 42.25V38A3 3 0 0 1 40.75 35H45.25" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </Match>
       <Match when={props.kind === "heim"}>
@@ -68,8 +66,7 @@ export function LogoMark(props: { kind: AtlifyMarkKind; class?: string }) {
       <Match when={props.kind === "hvisk"}>
         <svg viewBox="0 0 64 64" fill="none" class={cls()} aria-hidden="true">
           <rect x="4" y="4" width="56" height="56" rx="14" stroke="currentColor" stroke-width="3.5"/>
-          <circle cx="32" cy="31" r="14" stroke="currentColor" stroke-width="3.2" stroke-dasharray="6 4"/>
-          <path d="M26 31C28 28 30 34 32 31C34 28 36 34 38 31" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27.019 41.737A11.235 11.235 0 1 0 22.038 37.168L21.289 43.535Z" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </Match>
       <Match when={props.kind === "kilde"}>
