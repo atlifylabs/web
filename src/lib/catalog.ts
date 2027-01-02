@@ -352,7 +352,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
         {
           desktop: mediaPair("lytt", "desktop-queue"),
           phone: mediaPair("lytt", "saved"),
-          label: "Download for offline",
+          label: "Queue the next track on desktop and save a copy on your phone",
           duration: 3000,
         },
         {
@@ -373,23 +373,43 @@ export const WAVE_1_PRODUCTS: Product[] = [
     },
     spotlights: [
       {
-        title: "Choose what to take",
+        title: "Find a track from any tab",
         description:
-          "Long-press a track on your phone or choose Download for offline below the player. On desktop, use the down arrow. Select Offline to see what you can play when you lose the signal. Each device keeps its own downloads.",
+          "Select Search beside Settings or press Ctrl+K. Type part of a title, artist, show or playlist. Matches light up as you type. Use the arrow keys and Enter to open a result.",
         shot: {
-          image: mediaPair("lytt", "desktop-offline"),
-          label: "Offline on this computer",
-          alt: "Lytt’s Offline filter shows only files saved on the computer",
+          image: mediaPair("lytt", "desktop-search"),
+          label: "Search the library",
+          alt: "Lytt highlights Field in three results and selects Fjord crossing by Field studies",
+        },
+      },
+      {
+        title: "One menu for each track",
+        description:
+          "Right-click a row or open its … menu to like a track, add it to a playlist or choose when it plays. If the track is on another device, choose Download for offline.",
+        shot: {
+          image: mediaPair("lytt", "desktop-menu"),
+          label: "Track options",
+          alt: "The menu for a phone recording offers Play next, Play last in queue and Download for offline",
         },
       },
       {
         title: "Line up the next track",
         description:
-          "Choose Play next from a track’s menu. Press Ctrl+5 to move songs up or down, remove a track or clear the rest of the queue. Press F1 for all shortcuts.",
+          "Press Ctrl+5 to open the queue on the right. Drag tracks into order while you browse. The buttons on either side of Play jump ten seconds. Press F1 for all shortcuts.",
         shot: {
           image: mediaPair("lytt", "desktop-queue"),
           label: "Desktop queue",
-          alt: "The desktop playback queue in Lytt",
+          alt: "The queue beside Music shows Fjord crossing paused with Notes from Oslo next",
+        },
+      },
+      {
+        title: "Choose what to take",
+        description:
+          "Long-press a track on your phone or choose Download for offline below the player. Select Offline to see what you can play when you lose the signal. Each device keeps its own downloads.",
+        shot: {
+          image: mediaPair("lytt", "desktop-offline"),
+          label: "Offline on this computer",
+          alt: "Lytt’s Offline filter shows only files saved on the computer",
         },
       },
     ],
