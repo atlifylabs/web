@@ -442,15 +442,15 @@ export const WAVE_1_PRODUCTS: Product[] = [
   {
     slug: "heim",
     installer: "https://www.atlify.com/heim.sh",
-    installNote: "This command installs the node. For the offline dashboard and E-Ink tools, get the Linux archive from Downloads.",
+    installNote: "These downloads run the Heim server. Preview clients connect from Android and Windows. The Linux archive includes the offline dashboard and E-Ink tools.",
     wave: "Wave 1",
     name: "Heim",
     meaning: "Home",
     category: "Always-On Personal Node",
     tagline:
-      "Store encrypted data from compatible clients on a Raspberry Pi or a server you control.",
+      "Heim stays awake so your other devices don’t have to.",
     summary:
-      "Heim stores encrypted records and files for clients that use the Heim replica protocol. Run it on a Raspberry Pi or your own server. The current Skriv, Tavle, and Lytt releases use separate sync protocols and cannot back up to Heim yet.",
+      "Lytt and Skriv sync directly between Android and Windows. Add a home to keep encrypted changes available when your devices are online at different times. The Android and Windows managers, Lytt listening progress, Skriv text drafts and Ark notes are available in preview builds.",
     platforms: ["Linux ARM64", "Linux x86_64", "macOS ARM64"],
     license: "Apache-2.0",
     status: "Developer preview",
@@ -459,20 +459,41 @@ export const WAVE_1_PRODUCTS: Product[] = [
     releasesUrl: `https://github.com/${GITHUB_ORG}/heim/releases/latest`,
     highlights: [
       "Clients encrypt their data before upload and keep the decryption keys.",
-      "Use heim allow to authorize a device for the whole node. Issuing a pairing ticket alone grants no access.",
-      "Clients can fetch records in arrival order for each app and namespace.",
+      "Heim 0.2 grants whole-node access with heim allow. The scoped setup preview keeps permissions separate for each app and collection.",
+      "Set up your home in Heim on Android. On Windows, select apps together and approve their permissions on your phone. Enable sync separately in each app.",
+      "Save a recovery kit in Heim on Android. It lets a replacement phone manage the same home and reconnect apps to their collections. Keep separate backups.",
       "Set a payload limit with --quota-mb. Leave additional space for the SQLite database and its journal.",
       "Linux releases include a systemd unit. The repository also includes a Dockerfile.",
     ],
     heroMedia: {
       kind: "desktop",
-      caption: "Offline dashboard · Sample data",
+      caption: "Windows setup preview and local dashboard · Sample data",
       frames: [
+        { desktop: mediaPair("heim", "windows-home"), label: "Set up your home from your phone", duration: 4600 },
+        { desktop: mediaPair("heim", "windows-connect"), label: "Choose what this PC can access", duration: 4300 },
         { desktop: mediaPair("heim", "desktop-dashboard"), label: "Check storage and device counts", duration: 4500 },
         { desktop: mediaPair("heim", "desktop-private"), label: "Show storage alone", duration: 3500 },
       ],
     },
+    deviceShowcase: {
+      title: "One home for your apps",
+      subtitle: "Start in Heim on Android. Scan your home’s setup code, save a recovery kit and approve each app you want to connect. Your apps can still sync directly.",
+      featured: [
+        { image: mediaPair("heim", "phone-home"), label: "Android preview", alt: "Heim on Android with setup, recovery and appearance controls" },
+        { image: mediaPair("heim", "phone-setup"), label: "Set up home", alt: "Heim offers to scan a code or open a trusted QR image" },
+      ],
+    },
     spotlights: [
+      {
+        title: "One request for this computer",
+        description:
+          "Choose Lytt, Skriv or Ark on Windows. Compare the code and approve the listed permissions in Heim on Android. Each app gets its own access and stays paused until you enable sync.",
+        shot: {
+          image: mediaPair("heim", "windows-connect"),
+          label: "Windows preview",
+          alt: "Windows Heim shows read access for listening progress and separate editing permissions for drafts and notes",
+        },
+      },
       {
         title: "Check the node at a glance",
         description:
