@@ -27,6 +27,12 @@ function checkCapture(path, theme, surface) {
   assert.ok(theme === "light" ? mean > 128 : mean < 128, `${path} looks like the wrong theme`);
 }
 
+test("product copy and media labels use phone roles across supported hardware", () => {
+  for (const product of ALL_PRODUCTS) {
+    assert.doesNotMatch(JSON.stringify(product), /\bkompakt\b/i, product.slug);
+  }
+});
+
 test("Lytt and Tavle include static screenshots and multi-step demos", () => {
   for (const [slug, kind] of [["lytt", "sync"], ["tavle", "desktop"]]) {
     const { heroMedia, desktopShowcase, spotlights } = PRODUCT_BY_SLUG[slug];

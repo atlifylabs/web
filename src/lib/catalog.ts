@@ -125,7 +125,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
         },
         {
           desktop: mediaPair("skriv", "desktop"),
-          phone: mediaPair("skriv", "kompakt-chat"),
+          phone: mediaPair("skriv", "phone-chat"),
           label: "Empty draft",
           duration: 1250,
         },
@@ -185,19 +185,19 @@ export const WAVE_1_PRODUCTS: Product[] = [
         "High-contrast light and dark layouts with fine dividers and no scrolling animations.",
       featured: [
         {
-          image: mediaPair("skriv", "kompakt-inbox"),
+          image: mediaPair("skriv", "phone-inbox"),
           label: "Inbox",
           caption: "Clean thread list with unread dots and pin indicators.",
           alt: "Skriv inbox on an E-Ink phone",
         },
         {
-          image: mediaPair("skriv", "kompakt-chat"),
+          image: mediaPair("skriv", "phone-chat"),
           label: "Conversation",
           caption: "High-contrast bubbles, attachments, and one-tap call action.",
           alt: "Skriv conversation on an E-Ink phone",
         },
         {
-          image: mediaPair("skriv", "kompakt-sync"),
+          image: mediaPair("skriv", "phone-sync"),
           label: "Desktop Sync",
           caption: "Pair once by scanning a QR code from Skriv Desktop.",
           alt: "Skriv desktop pairing on an E-Ink phone",
@@ -205,13 +205,13 @@ export const WAVE_1_PRODUCTS: Product[] = [
       ],
       extra: [
         {
-          image: mediaPair("skriv", "kompakt-group"),
+          image: mediaPair("skriv", "phone-group"),
           label: "Group MMS",
           caption: "Multi-recipient MMS with sender headers and reaction chips.",
           alt: "Group MMS in Skriv on an E-Ink phone",
         },
         {
-          image: mediaPair("skriv", "kompakt-settings"),
+          image: mediaPair("skriv", "phone-settings"),
           label: "Settings",
           caption: "Background delivery and direct sync options.",
           alt: "Skriv settings on an E-Ink phone",
@@ -311,15 +311,15 @@ export const WAVE_1_PRODUCTS: Product[] = [
   {
     slug: "lytt",
     installer: "https://www.atlify.com/lytt.sh",
-    installNote: "On Lytt 0.1.0 for desktop? Install this update manually from Downloads. Future updates are available in Settings.",
+    installNote: "The installer gets the published release. The shared library, streaming and optional Heim audio backup shown here are in development. Desktop 0.1.0 users should install the update manually.",
     wave: "Wave 1",
     name: "Lytt",
     meaning: "Listen",
-    category: "Synced Music & Podcasts",
+    category: "Music & Podcasts",
     tagline:
-      "Listen to music and podcasts offline. Pause at your desk and resume on your phone with the same queue and playlists.",
+      "Your music, podcasts and audiobooks, ready for the train or the trail.",
     summary:
-      "Pair your phone with your computer to transfer audio and sync listening progress peer to peer. Lytt keeps your queue, playlists and podcast subscriptions on your devices without requiring an account.",
+      "Listen to your files on a phone or computer without an account. In the shared library preview, paired devices see the same tracks. Stream from the other player or download just what you want to carry.",
     platforms: ["Desktop", "E-Ink Android", "Android"],
     license: "Apache-2.0",
     status: "Active",
@@ -327,80 +327,68 @@ export const WAVE_1_PRODUCTS: Product[] = [
     repo: `https://github.com/${GITHUB_ORG}/lytt`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/lytt/releases/latest`,
     highlights: [
-      "Play music, podcasts and audiobooks on desktop or Android, including E-Ink phones.",
-      "Sync your queue, playlists, playback speed and position across paired devices.",
-      "Check which episodes are on your phone before heading out.",
-      "Listen offline once the audio has transferred to your device.",
+      "Listen offline to files you already have.",
+      "Follow podcast feeds and discover new audio on desktop.",
+      "In the preview, pair your phone and computer in Connected devices & apps.",
+      "Approve Lytt audio in Heim, then enable it in Lytt to play backed-up tracks when the other player is asleep.",
     ],
     heroMedia: {
       kind: "sync",
-      caption: "Desktop and E-Ink phone",
+      caption: "Shared library preview",
       frames: [
         {
-          desktop: mediaPair("lytt", "desktop-playlist"),
-          phone: mediaPair("lytt", "playlist"),
-          label: "Open Coast walk",
+          desktop: mediaPair("lytt", "desktop-library"),
+          phone: mediaPair("lytt", "shared"),
+          label: "Browse the same library",
+          duration: 3500,
+        },
+        {
+          desktop: mediaPair("lytt", "desktop-library"),
+          phone: mediaPair("lytt", "stream"),
+          label: "Play from your computer",
+          duration: 3000,
+        },
+        {
+          desktop: mediaPair("lytt", "desktop-queue"),
+          phone: mediaPair("lytt", "saved"),
+          label: "Download for offline",
+          duration: 3000,
+        },
+        {
+          desktop: mediaPair("lytt", "desktop-offline"),
+          phone: mediaPair("lytt", "offline"),
+          label: "See what’s saved on each device",
           duration: 3200,
-        },
-        {
-          desktop: mediaPair("lytt", "desktop-playlist"),
-          phone: mediaPair("lytt", "queue"),
-          label: "Check what plays next",
-          duration: 2800,
-        },
-        {
-          desktop: mediaPair("lytt", "desktop-feed"),
-          phone: mediaPair("lytt", "paused"),
-          label: "Pick up at 8:02",
-          duration: 2300,
-        },
-        {
-          desktop: mediaPair("lytt", "desktop-feed"),
-          phone: mediaPair("lytt", "now"),
-          label: "Resume on your phone",
-          duration: 1000,
-        },
-        {
-          desktop: mediaPair("lytt", "desktop-feed"),
-          phone: mediaPair("lytt", "playing"),
-          label: "Listen on your phone",
-          duration: 1800,
-        },
-        {
-          desktop: mediaPair("lytt", "desktop-latest"),
-          phone: mediaPair("lytt", "episodes"),
-          label: "Browse recent episodes",
-          duration: 2800,
         },
       ],
     },
     desktopShowcase: {
-      title: "Check what’s on your phone",
+      title: "One library across devices",
       caption:
-        "See which episodes were on your phone the last time it connected. Filter by listening progress to find one you started earlier.",
-      image: mediaPair("lytt", "desktop-phone"),
-      label: "On your phone",
-      alt: "Lytt Desktop showing the last known phone library with listened and in-progress filters",
+        "In the preview, a recording on your phone appears next to files on your computer. The source beside each track tells you where it can play from.",
+      image: mediaPair("lytt", "desktop-library"),
+      label: "Shared library preview",
+      alt: "Lytt shows seven tracks with the phone and Heim listed under Connected devices and apps",
     },
     spotlights: [
       {
-        title: "Browse new episodes",
+        title: "Choose what to take",
         description:
-          "Latest brings your subscriptions together. Each row shows the episode length and whether it’s already on your phone.",
+          "Long-press a track on your phone or choose Download for offline below the player. On desktop, use the down arrow. Select Offline to see what you can play when you lose the signal. Each device keeps its own downloads.",
         shot: {
-          image: mediaPair("lytt", "desktop-latest"),
-          label: "Latest episodes",
-          alt: "Lytt Desktop showing recent podcast episodes and their download status",
+          image: mediaPair("lytt", "desktop-offline"),
+          label: "Offline on this computer",
+          alt: "Lytt’s Offline filter shows only files saved on the computer",
         },
       },
       {
-        title: "Plan a walk",
+        title: "Line up the next track",
         description:
-          "Arrange episodes from different shows in a playlist. The track count tells you how many are on your phone.",
+          "Build a queue as you browse. Choose what plays next on your computer without interrupting what’s playing on your phone.",
         shot: {
-          image: mediaPair("lytt", "desktop-playlist"),
-          label: "Coast walk playlist",
-          alt: "Lytt Desktop with six episodes in the Coast walk playlist",
+          image: mediaPair("lytt", "desktop-queue"),
+          label: "Desktop queue",
+          alt: "The desktop playback queue in Lytt",
         },
       },
     ],
@@ -428,6 +416,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
         },
       ],
       extra: [
+        { image: mediaPair("lytt", "actions"), label: "Track actions", alt: "Long-press a track to download it for offline playback or add it to the queue" },
         { image: mediaPair("lytt", "music"), label: "Music", alt: "Lytt songs sorted by title" },
         { image: mediaPair("lytt", "books"), label: "Audiobooks", alt: "Lytt audiobook library" },
         { image: mediaPair("lytt", "shows"), label: "Shows", alt: "Lytt podcasts grouped by show" },
@@ -451,7 +440,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
     tagline:
       "Keep encrypted changes on a home node so your phone and computer can sync at different times.",
     summary:
-      "Run Heim on a computer you control. Your apps encrypt changes before sending them to Heim, then pick them up when they reconnect. Preview builds support Lytt listening progress, Skriv drafts and Ark notes.",
+      "Run Heim on a computer you control. Your apps encrypt changes before sending them to Heim, then pick them up when they reconnect. Preview builds support Skriv drafts, Ark notes and Lytt listening progress. You can also approve Lytt audio separately to back up tracks and stream them when the original player is asleep.",
     platforms: ["Linux ARM64", "Linux x86_64", "macOS ARM64"],
     license: "Apache-2.0",
     status: "Developer preview",
