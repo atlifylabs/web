@@ -328,8 +328,9 @@ export const WAVE_1_PRODUCTS: Product[] = [
     releasesUrl: `https://github.com/${GITHUB_ORG}/lytt/releases/latest`,
     highlights: [
       "Listen offline to files you already have.",
-      "Follow podcast feeds and discover new audio on desktop.",
-      "In the preview, pair your phone and computer in Connected devices & apps.",
+      "Open Discover on desktop to browse podcast feeds. Collapse Sources when you’re done.",
+      "In the preview, choose Pair phone in Settings → Devices on your computer. Select Continue here to pick up a track from the other player.",
+      "Set automatic download limits in Settings → Storage. Each player decides whether the other can change its settings.",
       "Approve Lytt audio in Heim, then enable it in Lytt to play backed-up tracks when the other player is asleep.",
     ],
     heroMedia: {
@@ -343,9 +344,9 @@ export const WAVE_1_PRODUCTS: Product[] = [
           duration: 3500,
         },
         {
-          desktop: mediaPair("lytt", "desktop-library"),
+          desktop: mediaPair("lytt", "desktop-handoff"),
           phone: mediaPair("lytt", "stream"),
-          label: "Play from your computer",
+          label: "Pause on your phone and continue on desktop",
           duration: 3000,
         },
         {
@@ -368,7 +369,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
         "In the preview, a recording on your phone appears next to files on your computer. The source beside each track tells you where it can play from.",
       image: mediaPair("lytt", "desktop-library"),
       label: "Shared library preview",
-      alt: "Lytt shows seven tracks with the phone and Heim listed under Connected devices and apps",
+      alt: "Seven tracks in Music with a phone recording and separate connection icons for the phone and Heim",
     },
     spotlights: [
       {
@@ -384,7 +385,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
       {
         title: "Line up the next track",
         description:
-          "Build a queue as you browse. Choose what plays next on your computer without interrupting what’s playing on your phone.",
+          "Choose Play next from a track’s menu. Press Ctrl+5 to move songs up or down, remove a track or clear the rest of the queue. Press F1 for all shortcuts.",
         shot: {
           image: mediaPair("lytt", "desktop-queue"),
           label: "Desktop queue",
@@ -417,6 +418,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
       ],
       extra: [
         { image: mediaPair("lytt", "actions"), label: "Track actions", alt: "Long-press a track to download it for offline playback or add it to the queue" },
+        { image: mediaPair("lytt", "storage"), label: "Storage", alt: "Phone and computer settings for automatic downloads, storage limits and Heim backup" },
         { image: mediaPair("lytt", "music"), label: "Music", alt: "Lytt songs sorted by title" },
         { image: mediaPair("lytt", "books"), label: "Audiobooks", alt: "Lytt audiobook library" },
         { image: mediaPair("lytt", "shows"), label: "Shows", alt: "Lytt podcasts grouped by show" },
@@ -453,15 +455,15 @@ export const WAVE_1_PRODUCTS: Product[] = [
       "Set up your home in Heim on Android. On Windows, select apps together and approve their permissions on your phone. Enable sync separately in each app.",
       "Save a recovery kit in Heim on Android. It lets a replacement phone manage the same home and reconnect apps to their collections. Keep separate backups.",
       "Set a storage limit for encrypted records and leave room for the local database.",
-      "Check storage and device counts on the local dashboard included with Linux releases.",
+      "Open Heim from a Windows app to manage access and check space. The Linux home service runs without a desktop and can show totals on an E-Ink display.",
     ],
     heroMedia: {
       kind: "desktop",
-      caption: "Windows setup preview and local dashboard · Sample data",
+      caption: "Windows manager and Linux dashboard · Sample data",
       frames: [
-        { desktop: mediaPair("heim", "windows-home"), label: "Set up your home from your phone", duration: 4600 },
+        { desktop: mediaPair("heim", "windows-home"), label: "Check available storage in Heim for Windows", duration: 4600 },
         { desktop: mediaPair("heim", "windows-connect"), label: "Choose what this PC can access", duration: 4300 },
-        { desktop: mediaPair("heim", "desktop-dashboard"), label: "Check storage and device counts", duration: 4500 },
+        { desktop: mediaPair("heim", "desktop-dashboard"), label: "View the local dashboard on Linux", duration: 4500 },
         { desktop: mediaPair("heim", "desktop-private"), label: "Show storage alone", duration: 3500 },
       ],
     },
@@ -477,11 +479,11 @@ export const WAVE_1_PRODUCTS: Product[] = [
       {
         title: "One request for this computer",
         description:
-          "Choose Lytt, Skriv or Ark on Windows. Compare the code and approve the listed permissions in Heim on Android. Each app gets its own access and stays paused until you enable sync.",
+          "Choose Lytt progress, Lytt audio, Skriv drafts or Ark notes in Heim for Windows. Compare the code and approve the permissions on your phone. Turn on sync in each app when you’re ready.",
         shot: {
           image: mediaPair("heim", "windows-connect"),
           label: "Windows preview",
-          alt: "Windows Heim shows read access for listening progress and separate editing permissions for drafts and notes",
+          alt: "Heim for Windows shows separate Lytt progress and audio permissions alongside Skriv drafts and Ark notes",
         },
       },
       {
