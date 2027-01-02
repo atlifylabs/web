@@ -157,8 +157,20 @@ export function AppPage(props: AppPageProps) {
                       rel="noreferrer"
                       class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--fg-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)]"
                     >
-                      Source on GitHub ↗
+                      Source code ↗
                     </a>
+                    <Show when={props.product.compatibility}>
+                      {(info) => (
+                        <a
+                          href={`${repoUrl()}#${info().section}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          class="text-xs font-medium text-[var(--fg-secondary)] underline underline-offset-4 hover:text-[var(--fg-primary)]"
+                        >
+                          {info().label} ↗
+                        </a>
+                      )}
+                    </Show>
                   </>
                 )}
               </Show>
@@ -400,7 +412,7 @@ export function AppPage(props: AppPageProps) {
                         rel="noreferrer"
                         class="underline hover:text-[var(--fg-primary)]"
                       >
-                        GitHub README
+                        project README
                       </a>
                       .
                     </p>

@@ -176,7 +176,7 @@ export function HeroVisualization() {
     >
       <canvas
         ref={canvasRef}
-        aria-label="Interactive visualization of Atlify devices syncing peer-to-peer over Iroh"
+        aria-label="Devices syncing peer to peer on the Atlify network"
         class="block h-full w-full"
       />
     </div>
@@ -359,7 +359,7 @@ function renderScene(
   // ------------------------------------------------------------------
   const carCenter = iso(1.95, 1.85, 0.28 + fCar);
   const anchors = {
-    kompakt: iso(-2.25, -1.65, 0.3 + fPhone),
+    phone: iso(-2.25, -1.65, 0.3 + fPhone),
     desktop: iso(1.7, -2.0, 0.62 + fDesk),
     heim: iso(-1.85, 1.95, 0.5 + fHeim),
     gnist: carCenter,
@@ -367,7 +367,7 @@ function renderScene(
 
   // Subtle peer-level discovery pulses radiating from each user-owned device (equal peers, no center)
   const peerPulses: [Pt, number][] = [
-    [anchors.kompakt, 0.0],
+    [anchors.phone, 0.0],
     [anchors.desktop, 0.33],
     [anchors.heim, 0.66],
   ];
@@ -390,13 +390,13 @@ function renderScene(
     reverse?: boolean;
     dashed?: boolean;
   }[] = [
-    { a: anchors.kompakt, b: anchors.desktop, lift: 0.92, speed: 0.22, offset: 0.0 },
-    { a: anchors.desktop, b: anchors.kompakt, lift: 0.92, speed: 0.22, offset: 0.52 },
-    { a: anchors.kompakt, b: anchors.heim, lift: 0.78, speed: 0.19, offset: 0.24 },
-    { a: anchors.heim, b: anchors.kompakt, lift: 0.78, speed: 0.19, offset: 0.74 },
+    { a: anchors.phone, b: anchors.desktop, lift: 0.92, speed: 0.22, offset: 0.0 },
+    { a: anchors.desktop, b: anchors.phone, lift: 0.92, speed: 0.22, offset: 0.52 },
+    { a: anchors.phone, b: anchors.heim, lift: 0.78, speed: 0.19, offset: 0.24 },
+    { a: anchors.heim, b: anchors.phone, lift: 0.78, speed: 0.19, offset: 0.74 },
     { a: anchors.desktop, b: anchors.heim, lift: 0.55, speed: 0.17, offset: 0.38 },
     { a: anchors.heim, b: anchors.desktop, lift: 0.55, speed: 0.17, offset: 0.88 },
-    { a: anchors.kompakt, b: anchors.gnist, lift: 0.65, speed: 0.24, offset: 0.15, dashed: true },
+    { a: anchors.phone, b: anchors.gnist, lift: 0.65, speed: 0.24, offset: 0.15, dashed: true },
   ];
 
   // Draw each unique geometric arc once, then animate bidirectional peer packets along them
@@ -452,7 +452,7 @@ function renderScene(
   // LAYER 3: Hardware Ecosystem
   // ------------------------------------------------------------------
 
-  // --- 1. MUDITA KOMPAKT E-INK PHONE (top-left) ---
+  // --- 1. E-INK PHONE (top-left) ---
   {
     const u0 = -2.9;
     const v0 = -2.45;
@@ -927,8 +927,8 @@ function renderScene(
   ctx.textBaseline = "middle";
 
   const tags: [string, Pt, number][] = [
-    ["kompakt · e-ink", iso(-2.3, -2.55, 0.45), -20],
-    ["desktop · gpui", iso(1.9, -1.05, 0), 15],
+    ["phone · e-ink", iso(-2.3, -2.55, 0.45), -20],
+    ["desktop", iso(1.9, -1.05, 0), 15],
     ["heim · home node", iso(-1.6, 3.05, 0), 15],
     ["gnist · ble key", iso(2.05, 2.75, 0), 16],
   ];

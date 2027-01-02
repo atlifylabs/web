@@ -639,7 +639,7 @@ export function RelayTopology(props: RelayTopologyProps) {
           viewBox="0 0 960 338"
           xmlns="http://www.w3.org/2000/svg"
           role="img"
-          aria-label="Live animated topology of Atlify dual-region Iroh relay cluster"
+          aria-label="Live connections between devices and Atlify relays in two regions"
           class="block h-auto w-full select-none"
         >
           <defs>
@@ -699,8 +699,8 @@ export function RelayTopology(props: RelayTopologyProps) {
             letter-spacing="0.08em"
           >
             {isMap()
-              ? "GLOBAL RELAY NETWORK · AWS LIGHTSAIL · DUAL-REGION"
-              : "IROH 1.7 · DUAL-REGION RELAY TOPOLOGY · TLS 1.3"}
+              ? "ATLIFY NETWORK · RELAY LOCATIONS"
+              : "ATLIFY NETWORK · TWO RELAY REGIONS · TLS 1.3"}
           </text>
 
           <g transform="translate(744, 8)">
@@ -1258,7 +1258,7 @@ export function RelayTopology(props: RelayTopologyProps) {
               <TabsList>
                 <TabsTrigger value="live">Live Topology</TabsTrigger>
                 <TabsTrigger value="map">World Map</TabsTrigger>
-                <TabsTrigger value="lifecycle">How Iroh Upgrades</TabsTrigger>
+                <TabsTrigger value="lifecycle">How peers connect</TabsTrigger>
               </TabsList>
             </Tabs>
 
@@ -1309,7 +1309,7 @@ export function RelayTopology(props: RelayTopologyProps) {
           {isLifecycle()
             ? currentPhase().caption
             : isMap()
-              ? "Dual-region AWS Lightsail footprint plotted at true coordinates. Click either region to filter telemetry."
+              ? "Atlify runs relays in Oregon and Frankfurt. Select either region to filter the dashboard."
               : props.regionFilter === "all"
                 ? "Live flow scales with active endpoints and real-time throughput. Click either relay node above to filter the dashboard by region."
                 : `Filtering view to ${props.regionFilter}. Click the node again to show all regions.`}

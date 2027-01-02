@@ -1,4 +1,6 @@
 import { LogoMark, ThemeToggle } from "@atlify/ui";
+import AtSign from "lucide-solid/icons/at-sign";
+import CodeXml from "lucide-solid/icons/code-xml";
 import {
   For,
   Match,
@@ -23,11 +25,11 @@ import {
 const PRINCIPLES = [
   [
     "Offline-first",
-    "Local SQLite, Loro CRDTs, and causal logs hold your data on your own devices.",
+    "Write a draft, listen to downloaded music or update a board while offline.",
   ],
   [
-    "Iroh as the network",
-    "Encrypted peer-to-peer QUIC with direct hole-punching and an optional Local-only mode.",
+    "Atlify network",
+    "Devices sync peer to peer. Relays carry encrypted traffic when a direct connection fails.",
   ],
   [
     "Optional home node",
@@ -201,13 +203,11 @@ export default function App() {
               href="https://x.com/atlify"
               target="_blank"
               rel="noreferrer"
-              aria-label="Atlify on X"
-              title="@atlify on X"
+              aria-label="Follow @atlify"
+              title="Follow @atlify"
               class="hidden h-8 w-8 items-center sm:inline-flex justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--fg-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--fg-primary)]"
             >
-              <svg viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
+              <AtSign class="h-3.5 w-3.5" aria-hidden="true" />
             </a>
             <a
               href={`https://github.com/${GITHUB_ORG}`}
@@ -215,10 +215,8 @@ export default function App() {
               rel="noreferrer"
               class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--fg-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--fg-primary)]"
             >
-              <svg viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true">
-                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-              </svg>
-              <span class="sr-only sm:not-sr-only">GitHub</span>
+              <CodeXml class="h-3.5 w-3.5" aria-hidden="true" />
+              <span class="sr-only sm:not-sr-only">Source</span>
             </a>
           </div>
         </div>
@@ -233,7 +231,7 @@ export default function App() {
               <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                 <div class="lg:col-span-6">
                   <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs text-[var(--fg-secondary)]">
-                    <span>Open source · Local-first · Peer-to-peer</span>
+                    <span>Open source · Offline-first · Peer-to-peer</span>
                   </div>
 
                   <h1 class="text-[clamp(1.75rem,9vw,2.25rem)] font-semibold leading-tight tracking-tight text-balance sm:text-5xl">
@@ -241,9 +239,9 @@ export default function App() {
                   </h1>
 
                   <p class="mt-5 max-w-xl text-base leading-relaxed text-[var(--fg-secondary)]">
-                    Write messages on your Kompakt, pick up a playlist on your desktop, or
-                    share a board with your team. Skriv, Lytt, and Tavle sync directly between
-                    devices over encrypted connections.
+                    Start a message on your E-Ink phone and finish it on your computer.
+                    Pick up a podcast where you paused or share a board with your team.
+                    Skriv, Lytt and Tavle sync directly between your devices.
                   </p>
 
                   <div class="mt-8 flex flex-wrap items-center gap-3">
@@ -301,7 +299,7 @@ export default function App() {
                   </h2>
                 </div>
                 <p class="text-xs text-[var(--fg-muted)]">
-                  One repository per app. Protocol, desktop, and mobile ship together.
+                  Explore each app, its supported platforms and the latest release.
                 </p>
               </div>
 
@@ -357,15 +355,11 @@ export default function App() {
                 Shared Platform · Apache-2.0
               </div>
               <h2 class="mt-1 text-2xl font-semibold tracking-tight">
-                One foundation across desktop, E-Ink, Android, iOS, and home nodes.
+                Shared tools for phones, desktops and home nodes.
               </h2>
               <p class="mt-2 max-w-2xl text-sm text-[var(--fg-secondary)]">
-                These libraries provide transport, identity, sync, and UI components. Local
-                and CI Rust builds share compiled artifacts through{" "}
-                <code class="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs">
-                  mr-boxington
-                </code>
-                .
+                Atlify apps share tools for pairing devices, syncing changes and building
+                interfaces for different screens.
               </p>
 
               <div class="mt-8 divide-y divide-[var(--border-hairline)] rounded-lg border border-[var(--border-hairline)]">
@@ -484,9 +478,7 @@ export default function App() {
               rel="noreferrer"
               class="inline-flex items-center gap-1.5 hover:text-[var(--fg-primary)]"
             >
-              <svg viewBox="0 0 24 24" fill="currentColor" class="h-3 w-3" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
+              <AtSign class="h-3 w-3" aria-hidden="true" />
               <span>@atlify</span>
             </a>
             <a
@@ -495,10 +487,8 @@ export default function App() {
               rel="noreferrer"
               class="inline-flex items-center gap-1.5 hover:text-[var(--fg-primary)]"
             >
-              <svg viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true">
-                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-              </svg>
-              <span>github.com/atlifylabs</span>
+              <CodeXml class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>atlifylabs</span>
             </a>
           </div>
         </div>

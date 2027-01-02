@@ -135,7 +135,7 @@ export function DemoPlayer(props: MediaProps & {
       ? "desktop" in current && current.desktop
       : "phone" in current && current.phone;
     if (!image) return;
-    const label = surface === "desktop" ? `${props.name} Desktop` : `${props.name} on Kompakt`;
+    const label = surface === "desktop" ? `${props.name} Desktop` : `${props.name} on an E-Ink phone`;
     return { image, label, alt: `${label}, ${props.demo.caption}, ${current.label}` };
   };
 

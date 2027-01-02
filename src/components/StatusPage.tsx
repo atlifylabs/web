@@ -736,7 +736,7 @@ export function StatusPage() {
         <div>
           <div class="flex flex-wrap items-center gap-3">
             <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Iroh Relay Cluster
+              Atlify relay status
             </h1>
             <Show when={!loadFailed() && data()}>
               {(snap) => (
@@ -754,7 +754,7 @@ export function StatusPage() {
             </Show>
           </div>
           <p class="mt-1.5 text-sm text-[var(--fg-secondary)]">
-            End-to-end encrypted QUIC relay and NAT traversal telemetry across{" "}
+            Live traffic and connection data from{" "}
             {data()?.totals.nodes_total ?? 2} regions. Relays forward encrypted traffic without storing messages.
           </p>
         </div>
@@ -887,7 +887,7 @@ export function StatusPage() {
                 </Card>
               </section>
 
-              {/* Full Live Animated Relay Topology, World Map & Iroh Lifecycle */}
+              {/* Relay topology, world map and connection lifecycle */}
               <RelayTopology
                 data={snap()}
                 regionFilter={regionFilter()}
@@ -1128,7 +1128,7 @@ export function StatusPage() {
                       <div class="flex items-center justify-between text-[11px] text-[var(--fg-muted)] tabular-nums">
                         <span>{projPct().toFixed(2)}% of auto-cutoff</span>
                         <span>
-                          AWS free pool: {formatBytes(snap().totals.aws_quota_bytes)}
+                          Included transfer · {formatBytes(snap().totals.aws_quota_bytes)}
                         </span>
                       </div>
                     </div>
@@ -1148,7 +1148,7 @@ export function StatusPage() {
                       </div>
                       <div class="flex items-center justify-between py-2.5">
                         <dt class="text-[var(--fg-muted)]">Monthly auto-cutoff</dt>
-                        <dd class="font-mono font-medium">900 GB / node (1 TB AWS)</dd>
+                        <dd class="font-mono font-medium">900 GB / node (1 TB included)</dd>
                       </div>
                       <div class="flex items-center justify-between py-2.5">
                         <dt class="text-[var(--fg-muted)]">Discovery TXT</dt>

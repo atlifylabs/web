@@ -64,6 +64,7 @@ export interface Product {
   platforms: string[];
   license: "Apache-2.0" | "GPL-3.0";
   licenseNote?: string;
+  compatibility?: { label: string; section: string };
   status: string;
   latestRelease?: {
     version: string;
@@ -94,9 +95,9 @@ export const WAVE_1_PRODUCTS: Product[] = [
     meaning: "Write",
     category: "SMS, MMS & Desktop Sync",
     tagline:
-      "Minimal E-Ink messaging for Mudita Kompakt paired directly to a native desktop client. Start a reply or attach a photo on one device and finish on the other with live draft sync.",
+      "Read and send SMS and MMS from your E-Ink phone or desktop. Start a reply on one screen and finish it on the other.",
     summary:
-      "Skriv replaces cloud texting bridges with a direct peer-to-peer link between your Mudita Kompakt and your computer. Messages, MMS attachments, read state, and live Loro CRDT drafts travel over encrypted Iroh 1.7 QUIC with an optional Local / Direct only mode.",
+      "Pair your phone and computer with a QR code. Skriv syncs messages, attachments, read status and drafts over an encrypted peer-to-peer connection. Your phone still sends and receives SMS and MMS through your carrier.",
     platforms: ["E-Ink Android", "Windows", "macOS", "Linux"],
     license: "Apache-2.0",
     status: "Active",
@@ -104,11 +105,11 @@ export const WAVE_1_PRODUCTS: Product[] = [
     repo: `https://github.com/${GITHUB_ORG}/skriv`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/skriv/releases/latest`,
     highlights: [
-      "High-contrast E-Ink Android app built with Mudita Mindful Design and zero animations.",
-      "Native GPUI desktop app for Windows, macOS, and Linux with Light and Dark modes, Ctrl+K global search, and full keyboard navigation.",
-      "Live Loro CRDT draft sync across phone and desktop so you can start a reply on one screen and send from the other.",
-      "Full MMS photos, videos, voice notes, files, and cross-platform reaction chips.",
-      "No accounts and no cloud message storage. Standard SMS and MMS continue to travel over your carrier.",
+      "Read messages in high contrast on E-Ink, with no scrolling animations.",
+      "Search all conversations with Ctrl+K and navigate by keyboard on Windows, macOS and Linux.",
+      "Start a reply on your phone and keep editing it on your computer as the draft syncs.",
+      "Attach photos, videos, voice notes and files to MMS messages.",
+      "Choose Local / Direct only to disable relays. Pairing requires no account.",
     ],
     quickstartTitle: "Build from source",
     quickstartCode: `git clone https://github.com/atlifylabs/skriv.git\ncd skriv\nmbx build --release -p skriv-desktop\n./scripts/pack-android.sh`,
@@ -149,9 +150,9 @@ export const WAVE_1_PRODUCTS: Product[] = [
       ],
     },
     desktopShowcase: {
-      title: "Native GPUI, matched to your system",
+      title: "Your inbox on desktop",
       caption:
-        "Built in Rust with Zed GPUI for Windows, macOS, and Linux. Switch the site theme to see the same conversation in light or dark mode.",
+        "Read a conversation beside your inbox on Windows, macOS or Linux. Switch the site theme to preview light and dark modes.",
       image: mediaPair("skriv", "desktop"),
       label: "Skriv Desktop",
       alt: "Skriv Desktop with a conversation open beside the inbox",
@@ -160,7 +161,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
       {
         title: "Instant global search",
         description:
-          "Press Ctrl+K from anywhere to search messages and jump straight into a thread, backed by local SQLite FTS5 indexing.",
+          "Press Ctrl+K to search messages on your computer and jump straight into a thread.",
         shot: {
           image: mediaPair("skriv", "desktop-search"),
           label: "Global search (Ctrl+K)",
@@ -179,7 +180,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
       },
     ],
     deviceShowcase: {
-      title: "Built for Mudita Kompakt E-Ink",
+      title: "Designed for E-Ink phones",
       subtitle:
         "High-contrast light and dark layouts with fine dividers and no scrolling animations.",
       featured: [
@@ -187,19 +188,19 @@ export const WAVE_1_PRODUCTS: Product[] = [
           image: mediaPair("skriv", "kompakt-inbox"),
           label: "Inbox",
           caption: "Clean thread list with unread dots and pin indicators.",
-          alt: "Skriv Kompakt inbox",
+          alt: "Skriv inbox on an E-Ink phone",
         },
         {
           image: mediaPair("skriv", "kompakt-chat"),
           label: "Conversation",
           caption: "High-contrast bubbles, attachments, and one-tap call action.",
-          alt: "Skriv Kompakt conversation",
+          alt: "Skriv conversation on an E-Ink phone",
         },
         {
           image: mediaPair("skriv", "kompakt-sync"),
           label: "Desktop Sync",
           caption: "Pair once by scanning a QR code from Skriv Desktop.",
-          alt: "Skriv Kompakt desktop sync",
+          alt: "Skriv desktop pairing on an E-Ink phone",
         },
       ],
       extra: [
@@ -207,13 +208,13 @@ export const WAVE_1_PRODUCTS: Product[] = [
           image: mediaPair("skriv", "kompakt-group"),
           label: "Group MMS",
           caption: "Multi-recipient MMS with sender headers and reaction chips.",
-          alt: "Skriv Kompakt group MMS",
+          alt: "Group MMS in Skriv on an E-Ink phone",
         },
         {
           image: mediaPair("skriv", "kompakt-settings"),
           label: "Settings",
-          caption: "Background delivery, DuraSpeed shortcut, and direct sync options.",
-          alt: "Skriv Kompakt settings",
+          caption: "Background delivery and direct sync options.",
+          alt: "Skriv settings on an E-Ink phone",
         },
       ],
     },
@@ -239,9 +240,9 @@ export const WAVE_1_PRODUCTS: Product[] = [
     highlights: [
       "Follow a thread beside its channel and keep related tasks, replies and attachments together.",
       "Give each local agent its own profile and set what it can read or change.",
-      "Cryptographically verified causal DAG over /atlify/tavle/sync/1 with deterministic convergence after offline work.",
-      "Optional strict task-claim consensus over /atlify/tavle/quorum/1 plus blind always-on replication.",
-      "Single Cargo workspace in pure Rust with BoltFFI bindings for iOS.",
+      "Keep working offline. When peers reconnect, Tavle verifies and combines their changes.",
+      "Enable stricter task assignment when only one person or agent should claim a task.",
+      "Run an optional always-on replica to pass encrypted updates between peers.",
     ],
     heroMedia: {
       kind: "desktop",
@@ -316,24 +317,24 @@ export const WAVE_1_PRODUCTS: Product[] = [
     meaning: "Listen",
     category: "Synced Music & Podcasts",
     tagline:
-      "Full audio player for desktop and phone. Listen to albums or podcasts at your desk, pause, and pick up on your Kompakt or Android device with queues, playlists, and playback position synced over Iroh.",
+      "Listen to music and podcasts offline. Pause at your desk and resume on your phone with the same queue and playlists.",
     summary:
-      "Lytt keeps your music library, podcast subscriptions, Up-Next queue, playlists, and active playback position synchronized across desktop and mobile without cloud accounts or subscriptions. Pair your phone with the desktop app to transfer audio and playback changes.",
-    platforms: ["Desktop GPUI", "E-Ink Android", "Android"],
+      "Pair your phone with your computer to transfer audio and sync listening progress peer to peer. Lytt keeps your queue, playlists and podcast subscriptions on your devices without requiring an account.",
+    platforms: ["Desktop", "E-Ink Android", "Android"],
     license: "Apache-2.0",
     status: "Active",
     latestRelease: { version: releases.lytt },
     repo: `https://github.com/${GITHUB_ORG}/lytt`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/lytt/releases/latest`,
     highlights: [
-      "Full listening player on both desktop (GPUI Light & Dark themes) and Android (E-Ink MMD and standard Android).",
-      "Synced Up-Next queue, playlists, playback speed, and cross-device timestamp handoff over /atlify/lytt/sync/1.",
-      "Content-addressed BLAKE3 audio blobs with local SQLite metadata and full offline playback.",
-      "Audio stays available offline once it has transferred to your device.",
+      "Play music, podcasts and audiobooks on desktop or Android, including E-Ink phones.",
+      "Sync your queue, playlists, playback speed and position across paired devices.",
+      "Check which episodes are on your phone before heading out.",
+      "Listen offline once the audio has transferred to your device.",
     ],
     heroMedia: {
       kind: "sync",
-      caption: "Desktop and Kompakt",
+      caption: "Desktop and E-Ink phone",
       frames: [
         {
           desktop: mediaPair("lytt", "desktop-playlist"),
@@ -356,13 +357,13 @@ export const WAVE_1_PRODUCTS: Product[] = [
         {
           desktop: mediaPair("lytt", "desktop-feed"),
           phone: mediaPair("lytt", "now"),
-          label: "Resume on Kompakt",
+          label: "Resume on your phone",
           duration: 1000,
         },
         {
           desktop: mediaPair("lytt", "desktop-feed"),
           phone: mediaPair("lytt", "playing"),
-          label: "Listen on Kompakt",
+          label: "Listen on your phone",
           duration: 1800,
         },
         {
@@ -374,11 +375,11 @@ export const WAVE_1_PRODUCTS: Product[] = [
       ],
     },
     desktopShowcase: {
-      title: "Check what’s on your Kompakt",
+      title: "Check what’s on your phone",
       caption:
         "See which episodes were on your phone the last time it connected. Filter by listening progress to find one you started earlier.",
       image: mediaPair("lytt", "desktop-phone"),
-      label: "On Kompakt",
+      label: "On your phone",
       alt: "Lytt Desktop showing the last known phone library with listened and in-progress filters",
     },
     spotlights: [
@@ -395,7 +396,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
       {
         title: "Plan a walk",
         description:
-          "Arrange episodes from different shows in a playlist. The track count tells you how many are on your Kompakt.",
+          "Arrange episodes from different shows in a playlist. The track count tells you how many are on your phone.",
         shot: {
           image: mediaPair("lytt", "desktop-playlist"),
           label: "Coast walk playlist",
@@ -411,7 +412,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
           image: mediaPair("lytt", "episodes"),
           label: "Podcasts",
           caption: "See how much of an episode is left.",
-          alt: "Lytt podcast episodes on Kompakt with time remaining",
+          alt: "Lytt podcast episodes on an E-Ink phone with time remaining",
         },
         {
           image: mediaPair("lytt", "now"),
@@ -432,7 +433,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
         { image: mediaPair("lytt", "shows"), label: "Shows", alt: "Lytt podcasts grouped by show" },
         { image: mediaPair("lytt", "podcast"), label: "Episodes", alt: "Episodes of Field Notes in Lytt" },
         { image: mediaPair("lytt", "lists"), label: "Playlists", alt: "Lytt playlists with track counts" },
-        { image: mediaPair("lytt", "playlist"), label: "Coast walk", alt: "Coast walk playlist on Kompakt" },
+        { image: mediaPair("lytt", "playlist"), label: "Coast walk", alt: "Coast walk playlist on an E-Ink phone" },
         { image: mediaPair("lytt", "sort"), label: "Filter and sort", alt: "Lytt podcast filters and sorting options" },
       ],
     },
@@ -448,9 +449,9 @@ export const WAVE_1_PRODUCTS: Product[] = [
     meaning: "Home",
     category: "Always-On Personal Node",
     tagline:
-      "Heim stays awake so your other devices don’t have to.",
+      "Keep encrypted changes on a home node so your phone and computer can sync at different times.",
     summary:
-      "Lytt and Skriv sync directly between Android and Windows. Add a home to keep encrypted changes available when your devices are online at different times. The Android and Windows managers, Lytt listening progress, Skriv text drafts and Ark notes are available in preview builds.",
+      "Run Heim on a computer you control. Your apps encrypt changes before sending them to Heim, then pick them up when they reconnect. Preview builds support Lytt listening progress, Skriv drafts and Ark notes.",
     platforms: ["Linux ARM64", "Linux x86_64", "macOS ARM64"],
     license: "Apache-2.0",
     status: "Developer preview",
@@ -459,11 +460,11 @@ export const WAVE_1_PRODUCTS: Product[] = [
     releasesUrl: `https://github.com/${GITHUB_ORG}/heim/releases/latest`,
     highlights: [
       "Clients encrypt their data before upload and keep the decryption keys.",
-      "Heim 0.2 grants whole-node access with heim allow. The scoped setup preview keeps permissions separate for each app and collection.",
+      "Heim 0.2 grants access to the whole node. In the setup preview, choose permissions for each app and collection.",
       "Set up your home in Heim on Android. On Windows, select apps together and approve their permissions on your phone. Enable sync separately in each app.",
       "Save a recovery kit in Heim on Android. It lets a replacement phone manage the same home and reconnect apps to their collections. Keep separate backups.",
-      "Set a payload limit with --quota-mb. Leave additional space for the SQLite database and its journal.",
-      "Linux releases include a systemd unit. The repository also includes a Dockerfile.",
+      "Set a storage limit for encrypted records and leave room for the local database.",
+      "Check storage and device counts on the local dashboard included with Linux releases.",
     ],
     heroMedia: {
       kind: "desktop",
@@ -525,11 +526,12 @@ export const WAVE_1_PRODUCTS: Product[] = [
     wave: "Wave 1",
     name: "Gnist",
     meaning: "Spark",
-    category: "BLE Tesla Phone Key",
+    category: "Bluetooth Phone Key",
+    compatibility: { label: "Vehicle requirements", section: "architecture" },
     tagline:
-      "Offline-first Bluetooth phone key and E-Ink remote talking straight to your car using the signed Vehicle Command Protocol. No account required for Bluetooth.",
+      "Unlock a compatible car with your phone, even offline. Use the E-Ink remote to adjust the climate, check charging or lock the doors.",
     summary:
-      "Gnist is a quiet monochrome Tesla remote and Bluetooth Low Energy phone key built for E-Ink screens. Use Bluetooth directly with your car (no account, no internet, no monthly cost) or optionally connect your own Tesla Fleet API developer app for remote reach.",
+      "Gnist pairs your Android phone with a compatible car over Bluetooth. The phone key works offline without an account. Remote access beyond Bluetooth range requires a separate developer app and account.",
     platforms: ["E-Ink Android", "Android"],
     license: "Apache-2.0",
     status: "Active",
@@ -537,11 +539,11 @@ export const WAVE_1_PRODUCTS: Product[] = [
     repo: `https://github.com/${GITHUB_ORG}/gnist`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/gnist/releases/latest`,
     highlights: [
-      "Direct offline Bluetooth Low Energy phone key using Tesla's signed Vehicle Command Protocol.",
-      "Unlock on approach with support for multiple paired cars and per-car toggles.",
-      "Live monochrome vehicle illustration matching Model 3, Model Y, Model S, Model X, and Cybertruck.",
-      "Customizable one-tap quick controls, climate, charging limits, schedules, tire pressures, and tactile buzz feedback.",
-      "Built-in Fleet API spending brake that stops before Tesla's monthly free credit runs out.",
+      "Pair a phone key over Bluetooth and send signed commands directly to the car.",
+      "Choose which paired cars unlock when you approach.",
+      "See open doors, windows and charging status on a monochrome drawing of your car.",
+      "Customize quick controls for climate, charging and other frequent actions.",
+      "Limit spending on remote commands with a monthly cutoff.",
     ],
     quickstartTitle: "Build and test",
     quickstartCode: `git clone https://github.com/atlifylabs/gnist.git\ncd gnist\ngradle testReleaseUnitTest\ngradle assembleRelease`,
@@ -555,7 +557,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
         { phone: mediaPair("gnist", "car-3"), label: "Frunk open", duration: 1900 },
         { phone: mediaPair("gnist", "car-4"), label: "Windows vented", duration: 1900 },
         { phone: mediaPair("gnist", "car-5"), label: "Climate on", duration: 1900 },
-        { phone: mediaPair("gnist", "car-6"), label: "Sentry mode", duration: 2400 },
+        { phone: mediaPair("gnist", "car-6"), label: "Parked monitoring", duration: 2400 },
       ],
     },
     deviceShowcase: {
@@ -602,37 +604,38 @@ export const WAVE_1_PRODUCTS: Product[] = [
     wave: "Wave 1",
     name: "Hvisk",
     meaning: "Whisper",
-    category: "E-Ink Signal Client",
+    category: "Private Messaging & Calls",
+    compatibility: { label: "Account requirements", section: "technical-notes" },
     tagline:
-      "Quiet monochrome Signal client designed for E-Ink displays with zero animations, full libsignal encryption, and clean unread notifications.",
+      "Send private messages and make voice calls from an E-Ink phone. A high-contrast inbox keeps unread conversations easy to find.",
     summary:
-      "Hvisk is an unofficial E-Ink Signal client for the Mudita Kompakt backed by Rust libsignal and RingRTC. It starts as a linked device next to the official Signal app and can optionally take over as your primary device.",
+      "Link Hvisk to an existing messaging account to chat, share photos and make encrypted voice calls. Clear unread marks and a layout without animations make conversations easy to follow on E-Ink.",
     platforms: ["E-Ink Android"],
     license: "GPL-3.0",
     licenseNote:
-      "Hvisk is distributed under GPL-3.0. It uses Signal's libsignal and RingRTC libraries.",
+      "Hvisk is an independent client distributed under GPL-3.0. See the project README for license details.",
     status: "Active",
     latestRelease: { version: releases.hvisk },
     repo: `https://github.com/${GITHUB_ORG}/hvisk`,
     releasesUrl: `https://github.com/${GITHUB_ORG}/hvisk/releases/latest`,
     highlights: [
-      "One-to-one and group messaging with replies, reactions, editing, deleting, and disappearing timers.",
-      "Photos, files, voice notes, and one-to-one voice calls over Signal RingRTC.",
-      "Encrypted SQLite storage (SQLCipher v4 via sqlite3mc) wrapped by hardware Android Keystore.",
-      "Link as a secondary device first or promote to primary device with history transfer.",
-      "Zero analytics, zero crash reporting, and plain black-on-white E-Ink layouts.",
+      "Reply and react in private or group chats. Set a timer for disappearing messages.",
+      "Send photos, files and voice notes, or make a one-to-one voice call.",
+      "Keep messages encrypted on your phone with keys protected by Android Keystore.",
+      "Link a phone first. You can make it your primary device later.",
+      "Use the app without analytics or crash reporting.",
     ],
     quickstartTitle: "Build Rust core and Android APK",
     quickstartCode: `git clone https://github.com/atlifylabs/hvisk.git\ncd hvisk\n(cd rust/crates/still-ffi && boltffi pack android --release)\ngradle assembleRelease`,
     deviceShowcase: {
-      title: "Quiet Signal for E-Ink",
+      title: "Messages and calls on E-Ink",
       subtitle:
         "Plain rows, crisp contrast, and encrypted local storage. Captured in monochrome with made-up conversations.",
       featured: [
         {
           image: mediaPair("hvisk", "conversations"),
           label: "Conversations",
-          caption: "Minimalist monochrome inbox matching Mudita Kompakt ergonomics.",
+          caption: "A monochrome inbox with clear unread marks.",
           alt: "Hvisk conversation list",
         },
         {
@@ -644,7 +647,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
         {
           image: mediaPair("hvisk", "call"),
           label: "Voice calls",
-          caption: "Encrypted one-to-one voice calls backed by RingRTC.",
+          caption: "Make encrypted one-to-one voice calls.",
           alt: "Hvisk active voice call",
         },
       ],
@@ -670,35 +673,35 @@ export const FUTURE_PRODUCTS: Product[] = [
     meaning: "Source",
     category: "Account-Free App Store & Updater",
     replaces: "App Stores",
-    tagline: "Account-free E-Ink and Android app catalog with SHA-256 and minisign verification.",
+    tagline: "Browse, verify and install Android apps on an E-Ink phone without an account.",
     summary:
-      "Kilde installs and updates Atlify and open-source Android apps without a Google account or Play Services. Every release manifest is verified against pinned signing keys over RFC-0003 before installing.",
+      "Kilde checks downloads against signed release information before asking Android to install or update an app.",
     platforms: ["E-Ink Android", "Android"],
     license: "Apache-2.0",
     status: "Planned",
     highlights: [
-      "Zero accounts, zero tracking, and direct downloads from verified GitHub releases.",
-      "Verifies SHA-256 hashes and minisign signatures locally before prompting Android to install.",
-      "Quiet E-Ink catalog built with com.atlify:eink-ui and Material 3 standard Android UI.",
+      "Browse the catalog without signing in or enabling tracking.",
+      "Check file hashes and signatures on your device.",
+      "Use a high-contrast layout on E-Ink or a standard Android layout.",
     ],
   },
   {
     slug: "ark",
     wave: "Wave 3",
     name: "Ark",
-    meaning: "Sheet",
+    meaning: "Paper",
     category: "Local-First Notes & Docs",
     replaces: "Cloud Docs",
-    tagline: "Local-first Markdown notes and collaborative CRDT documents over Iroh.",
+    tagline: "Write Markdown notes offline and review revisions across devices.",
     summary:
-      "Ark stores plain Markdown and Loro CRDT documents locally in SQLite and syncs directly across your desktop, phone, and Heim home node without cloud subscriptions.",
-    platforms: ["Desktop GPUI", "E-Ink Android", "Android", "iOS"],
+      "Ark keeps your notes on your device. Add Heim to share revisions with another device, even if the two are online at different times.",
+    platforms: ["Desktop", "E-Ink Android", "Android", "iOS"],
     license: "Apache-2.0",
     status: "Planned",
     highlights: [
-      "Conflict-free collaborative editing powered by Loro CRDT over Iroh 1.7.",
-      "Clean plain-Markdown export and instant local full-text search.",
-      "Native Light and Dark desktop UI on atlify-gpui plus distraction-free E-Ink reading and drafting.",
+      "Review both versions when two devices change a note independently.",
+      "Search your notes locally and export plain Markdown.",
+      "Read and write in light or dark mode.",
     ],
   },
   {
@@ -708,16 +711,16 @@ export const FUTURE_PRODUCTS: Product[] = [
     meaning: "Vault",
     category: "Encrypted P2P File Vault",
     replaces: "Cloud Drive",
-    tagline: "End-to-end encrypted peer-to-peer file vault via iroh-blobs and Heim.",
+    tagline: "Keep files in an encrypted peer-to-peer vault with optional storage on Heim.",
     summary:
-      "Hvelv synchronizes folders and large files directly across your devices using content-addressed BLAKE3 chunks encrypted with XChaCha20-Poly1305.",
-    platforms: ["Desktop GPUI", "CLI", "Android", "iOS"],
+      "Hvelv transfers folders and large files between your devices. It encrypts files before sending them and resumes interrupted transfers.",
+    platforms: ["Desktop", "CLI", "Android", "iOS"],
     license: "Apache-2.0",
     status: "Planned",
     highlights: [
-      "Content-addressed deduplication and resumable transfers via iroh-blobs.",
-      "Optional blind backup onto your Heim Raspberry Pi or Lightsail node.",
-      "Zero cloud storage fees and full client-side encryption.",
+      "Avoid transferring the same chunks twice.",
+      "Keep an encrypted copy on your own Heim node.",
+      "Hold the keys on your devices.",
     ],
   },
   {
@@ -727,16 +730,16 @@ export const FUTURE_PRODUCTS: Product[] = [
     meaning: "Letter",
     category: "Offline-First Mail Client",
     replaces: "Cloud Mail",
-    tagline: "Fast, calm IMAP and JMAP mail client for E-Ink phones and GPUI desktops.",
+    tagline: "Read and draft mail offline on E-Ink phones and desktops.",
     summary:
-      "Brev caches your mail locally in SQLite with instant FTS5 search, keyboard-first triage on desktop, and a quiet monochrome reading experience on E-Ink.",
-    platforms: ["Desktop GPUI", "E-Ink Android", "Android", "iOS"],
+      "Brev keeps a local copy of your mail for offline reading and search. Use keyboard shortcuts on desktop and a monochrome reading view on E-Ink.",
+    platforms: ["Desktop", "E-Ink Android", "Android", "iOS"],
     license: "Apache-2.0",
     status: "Planned",
     highlights: [
-      "Direct IMAP and JMAP connections with no middleman cloud sync servers.",
-      "Drafts and triage state sync across devices over Iroh.",
-      "Integrates locally with Folk for private contact lookup.",
+      "Connect directly to your provider over IMAP or JMAP.",
+      "Sync drafts and message status peer to peer.",
+      "Look up contacts locally with Folk.",
     ],
   },
   {
@@ -746,16 +749,16 @@ export const FUTURE_PRODUCTS: Product[] = [
     meaning: "Time",
     category: "Local-First Calendar",
     replaces: "Cloud Calendar",
-    tagline: "Offline-first calendar and scheduling with CalDAV and direct Iroh sync.",
+    tagline: "Check your calendar offline and sync schedules directly between devices.",
     summary:
-      "Tid keeps schedules readable on E-Ink and fast on desktop, syncing peer-to-peer between your own devices or bridging standard CalDAV servers.",
-    platforms: ["Desktop GPUI", "E-Ink Android", "Android", "iOS"],
+      "Tid keeps a local calendar on your phone and desktop. Share events peer to peer or connect an existing CalDAV calendar.",
+    platforms: ["Desktop", "E-Ink Android", "Android", "iOS"],
     license: "Apache-2.0",
     status: "Planned",
     highlights: [
-      "Instant offline schedule view with zero notification spam.",
-      "Direct peer-to-peer sync over Iroh plus optional CalDAV interoperability.",
-      "Shared Light and Dark desktop design language via atlify-gpui.",
+      "View your schedule without a network connection.",
+      "Sync changes directly between your devices.",
+      "Choose light or dark mode on desktop.",
     ],
   },
   {
@@ -765,16 +768,16 @@ export const FUTURE_PRODUCTS: Product[] = [
     meaning: "People",
     category: "Private Address Book",
     replaces: "Cloud Contacts",
-    tagline: "Local-first contact book feeding Skriv and Brev over encrypted P2P sync.",
+    tagline: "Keep a private address book for messaging and mail.",
     summary:
-      "Folk replaces Google and iCloud contact syncing with an encrypted peer-to-peer address book that stays strictly on your own hardware.",
-    platforms: ["Desktop GPUI", "E-Ink Android", "Android", "iOS"],
+      "Folk stores contacts on your devices and syncs changes over encrypted peer-to-peer connections. Look up names and addresses locally in Skriv and Brev.",
+    platforms: ["Desktop", "E-Ink Android", "Android", "iOS"],
     license: "Apache-2.0",
     status: "Planned",
     highlights: [
-      "Standard vCard import/export and CardDAV bridge support.",
-      "Direct encrypted sync between Kompakt, Android, desktop, and Heim.",
-      "Zero third-party contact graph harvesting.",
+      "Import and export standard vCards.",
+      "Sync contacts directly between your phone and computer.",
+      "Connect a CardDAV address book when you need one.",
     ],
   },
   {
@@ -784,16 +787,16 @@ export const FUTURE_PRODUCTS: Product[] = [
     meaning: "Glimpse",
     category: "Encrypted Photo Archive",
     replaces: "Cloud Photos",
-    tagline: "Encrypted peer-to-peer photo archive with calm browsing and Heim backup.",
+    tagline: "Back up full-resolution photos to your own devices and browse them offline.",
     summary:
-      "Glimt backs up full-resolution camera rolls straight from your phone to your desktop and Heim home node over Iroh without uploading personal photos to third-party clouds.",
-    platforms: ["Desktop GPUI", "Android", "iOS"],
+      "Glimt encrypts photos on your phone before sending them to your computer or Heim node. Browse your archive from a local gallery.",
+    platforms: ["Desktop", "Android", "iOS"],
     license: "Apache-2.0",
     status: "Planned",
     highlights: [
-      "Automatic LAN and direct-QUIC camera roll replication to Heim or desktop.",
-      "Client-side XChaCha20-Poly1305 encryption before bytes leave your phone.",
-      "Fast native GPUI Light and Dark gallery with zero AI upsells.",
+      "Copy photos over a local network or a direct peer-to-peer connection.",
+      "Keep encrypted backups on Heim.",
+      "Browse your gallery in light or dark mode.",
     ],
   },
   {
@@ -803,16 +806,16 @@ export const FUTURE_PRODUCTS: Product[] = [
     meaning: "Car",
     category: "Open Multi-Make Vehicle Control",
     replaces: "Connected Car Apps",
-    tagline: "Reserved for an open, multi-make offline vehicle remote and BLE phone key platform.",
+    tagline: "An offline vehicle remote and Bluetooth phone key for multiple makes.",
     summary:
-      "Bil generalizes the offline-first Bluetooth key and quiet telemetry architecture proven in Gnist into a pluggable multi-manufacturer vehicle control platform.",
+      "Bil builds on Gnist’s phone key and vehicle controls. The project would support different makes through a shared interface for E-Ink phones and other mobile devices.",
     platforms: ["E-Ink Android", "Android", "iOS"],
     license: "Apache-2.0",
     status: "Reserved",
     highlights: [
-      "Pluggable vehicle transport adapters with offline BLE as the first-class path.",
-      "Consistent quiet monochrome E-Ink and standard mobile controls.",
-      "Zero telemetry and zero middleman cloud servers.",
+      "Connect directly to supported vehicles over Bluetooth.",
+      "Use the same controls on E-Ink and standard mobile displays.",
+      "Keep vehicle data on your device.",
     ],
   },
 ];
@@ -826,49 +829,49 @@ export const PRODUCT_BY_SLUG: Record<ProductSlug, Product> = Object.fromEntries(
 export const PLATFORM_REPOS = [
   {
     name: "sdk",
-    layer: "Rust Core & Desktop GPUI",
+    layer: "Device pairing & sync",
     description:
-      "Shared Rust workspace covering Iroh 1.7 networking, Ed25519 identity and pairing tickets, causal DAG and Loro CRDT sync, atlify-gpui desktop components, minisign updates, and BoltFFI.",
+      "Rust libraries for device identity, peer-to-peer sync, desktop interfaces and signed updates across Atlify apps.",
     repo: `https://github.com/${GITHUB_ORG}/sdk`,
     license: "Apache-2.0",
   },
   {
     name: "android",
-    layer: "E-Ink & Android Compose",
+    layer: "E-Ink & Android",
     description:
-      "Multi-module Kotlin library providing shared core tokens, DuraSpeed keep-alive runtime, E-Ink QR scanner, Mudita Mindful Design components, and Material 3 standard Android UI.",
+      "Shared Android components for E-Ink displays, phone and tablet layouts, QR scanning and background services.",
     repo: `https://github.com/${GITHUB_ORG}/android`,
     license: "Apache-2.0",
   },
   {
     name: "apple",
-    layer: "iOS & SwiftUI",
+    layer: "iOS & macOS",
     description:
-      "AtlifyKit Swift Package providing monochrome SwiftUI tokens, ticket format helpers, and BoltFFI XCFramework tooling.",
+      "Shared Swift tools for iOS and macOS apps, including themes, pairing ticket checks and log redaction.",
     repo: `https://github.com/${GITHUB_ORG}/apple`,
     license: "Apache-2.0",
   },
   {
     name: "web",
-    layer: "SolidJS UI (@atlify/ui) & Web",
+    layer: "Website & downloads",
     description:
-      "Shared SolidJS component library (@atlify/ui), atlify.com app pages, /status relay dashboard, and the RFC-0003 release manifest router.",
+      "The Atlify website, shared UI components, live network status and app downloads.",
     repo: `https://github.com/${GITHUB_ORG}/web`,
     license: "Apache-2.0",
   },
   {
     name: "relay",
-    layer: "Iroh 1.7 QUIC Relays",
+    layer: "Atlify network relays",
     description:
-      "Dual-region self-hosted relay fleet in Oregon and Frankfurt forwarding encrypted QUIC traffic only, with live telemetry pushed to atlify.com/status.",
+      "Self-hosted relays that carry encrypted traffic when devices on the Atlify network can’t connect directly.",
     repo: `https://github.com/${GITHUB_ORG}/relay`,
     license: "Apache-2.0",
   },
   {
     name: "standards",
-    layer: "Design, RFCs & Roadmap",
+    layer: "Design & protocols",
     description:
-      "Unified E-Ink, Desktop GPUI, Mobile, SolidJS Web, and README design specs, protocol RFCs, Trunk-Based workflows, and the multi-wave roadmap.",
+      "Design guidelines, protocol specifications, engineering practices and the Atlify roadmap.",
     repo: `https://github.com/${GITHUB_ORG}/standards`,
     license: "Apache-2.0",
   },
