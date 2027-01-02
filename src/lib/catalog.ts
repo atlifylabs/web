@@ -328,8 +328,8 @@ export const WAVE_1_PRODUCTS: Product[] = [
     releasesUrl: `https://github.com/${GITHUB_ORG}/lytt/releases/latest`,
     highlights: [
       "Listen offline to files you already have.",
-      "Open Discover on desktop to browse podcast feeds. Collapse Sources when you’re done.",
-      "In the preview, choose Pair phone in Settings → Devices on your computer. Select Continue here to pick up a track from the other player.",
+      "Follow podcasts in Discover on desktop. The paired phone shows available episodes before you download them.",
+      "Pair the players in Settings → Devices. Use either screen to pause, skip or choose a track. Select Play here to move the sound.",
       "Set automatic download limits in Settings → Storage. Each player decides whether the other can change its settings.",
       "Approve Lytt audio in Heim, then enable it in Lytt to play backed-up tracks when the other player is asleep.",
     ],
@@ -346,13 +346,13 @@ export const WAVE_1_PRODUCTS: Product[] = [
         {
           desktop: mediaPair("lytt", "desktop-handoff"),
           phone: mediaPair("lytt", "stream"),
-          label: "Pause on your phone and continue on desktop",
+          label: "Control the phone from your computer or choose Play here to switch speakers",
           duration: 3000,
         },
         {
           desktop: mediaPair("lytt", "desktop-queue"),
-          phone: mediaPair("lytt", "saved"),
-          label: "Queue the next track on desktop and save a copy on your phone",
+          phone: mediaPair("lytt", "paired-queue"),
+          label: "See the same queue and shuffle order on both screens",
           duration: 3000,
         },
         {
@@ -375,7 +375,7 @@ export const WAVE_1_PRODUCTS: Product[] = [
       {
         title: "Find a track from any tab",
         description:
-          "Select Search beside Settings or press Ctrl+K. Type part of a title, artist, show or playlist. Matches light up as you type. Use the arrow keys and Enter to open a result.",
+          "Select Search in the middle of the title bar or press Ctrl+K. Type part of a title, artist, show or playlist. Matches light up as you type. Use the arrow keys and Enter to open a result.",
         shot: {
           image: mediaPair("lytt", "desktop-search"),
           label: "Search the library",
@@ -395,11 +395,11 @@ export const WAVE_1_PRODUCTS: Product[] = [
       {
         title: "Line up the next track",
         description:
-          "Press Ctrl+5 to open the queue on the right. Drag tracks into order while you browse. The buttons on either side of Play jump ten seconds. Press F1 for all shortcuts.",
+          "Open the queue with Ctrl+5. Drag tracks to reorder them on both devices. Your picks play first, followed by the list under Next from. Shuffle, repeat and likes travel with you.",
         shot: {
           image: mediaPair("lytt", "desktop-queue"),
           label: "Desktop queue",
-          alt: "The queue beside Music shows Fjord crossing paused with Notes from Oslo next",
+          alt: "A quiet morning is paused on the phone. The desktop queue shows Recording next, followed by Fjord crossing.",
         },
       },
       {
@@ -437,9 +437,11 @@ export const WAVE_1_PRODUCTS: Product[] = [
         },
       ],
       extra: [
+        { image: mediaPair("lytt", "saved"), label: "Downloaded", alt: "Now Playing shows a local copy of A quiet morning with its playback position preserved" },
+        { image: mediaPair("lytt", "available"), label: "From Discover", alt: "A followed podcast episode is available to download on the paired computer" },
         { image: mediaPair("lytt", "actions"), label: "Track actions", alt: "Long-press a track to download it for offline playback or add it to the queue" },
         { image: mediaPair("lytt", "storage"), label: "Storage", alt: "Phone and computer settings for automatic downloads, storage limits and Heim backup" },
-        { image: mediaPair("lytt", "music"), label: "Music", alt: "Lytt songs sorted by title" },
+        { image: mediaPair("lytt", "music"), label: "Liked songs", alt: "Two liked songs on the phone. One is downloaded and one is on the computer." },
         { image: mediaPair("lytt", "books"), label: "Audiobooks", alt: "Lytt audiobook library" },
         { image: mediaPair("lytt", "shows"), label: "Shows", alt: "Lytt podcasts grouped by show" },
         { image: mediaPair("lytt", "podcast"), label: "Episodes", alt: "Episodes of Field Notes in Lytt" },
